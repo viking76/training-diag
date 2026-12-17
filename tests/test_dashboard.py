@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from tests.synth import make_df, rows_for
-
 from training_diag.dashboard.views import (
     alerts_panel_data,
     build_graph_spec,

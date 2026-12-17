@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 from tests.synth import healthy_df, make_df, rows_for
-
 from training_diag.folding.generator import (
     build_and_evaluate,
     build_tree,
