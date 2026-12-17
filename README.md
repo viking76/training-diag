@@ -52,7 +52,7 @@ Spécification v0.1 complète, tout fusionné dans `main` :
 - **Maquettes dashboard** (`docs/dashboard-maquettes.md`) : 3 vues (graphe, trajectoires, heatmap) + panneau d'alertes ;
 - **Persistance** (`docs/persistance-spec.md`) : Parquet (trajectoires) + SQLite (base de connaissances), folding comme artefact dérivé.
 
-Aucun code pour l'instant ; prochaine étape : implémentation du plan capteurs (D1 — hooks PyTorch échantillonnés) sur le mini-ViT de référence (Q4).
+Aucun code pour l'instant ; le plan de développement est dans [`docs/plan-developpement.md`](docs/plan-developpement.md) (8 phases, jalons J1–J8, prochaine étape : phase 0 — socle projet).
 
 ## Licence
 
