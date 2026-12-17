@@ -251,3 +251,91 @@ Le choix de modèles très très petits transforme la faisabilité de tout le re
 - **Thème** : étiquette sémantique (visuelle ou textuelle) dont on suit l'apprentissage via une sonde.
 - **Coût du retard** : nombre de steps écoulés entre le début estimé d'un problème et sa détection — ce qu'une correction tardive coûte de plus.
 - **Boucle ⑤** : la vérification post-correctif qui valide ou invalide une règle et met à jour la base de connaissances.
+
+---
+
+## Annexe A — Exemple : une règle C1 dans le générateur de folding macro (G1)
+
+> Format illustratif uniquement — le format réel est la question ouverte Q1. La règle d'exemple est la plus classique du catalogue : les neurones morts (dying units). On montre les deux formes qu'elle prend : l'entrée du catalogue C1 (la matière première du générateur), puis la branche que G1 en dérive dans l'arbre macro.
+
+### A.1 La règle dans le catalogue C1
+
+```yaml
+règle: R-001 "neurones morts"
+contexte:                      # la clé d'indexation (torchinfo/Netron)
+  architecture: [MLP, ViT]
+  activation: [ReLU, GELU]
+  modalité: image
+signature:                     # formule sur TRAJECTOIRES, pas sur états
+  pour: chaque couche k
+  mesures:
+    - fraction_morts(k)  = % d'unités dont l'activation ≈ 0 sur le batch
+    - norme_gradient(k)
+  motif:                       # la "signature dynamique"
+    - fraction_morts(k) croissante de > 1 % / époque
+    - ET norme_gradient(k) < 10 % de sa valeur aux steps 1-100
+cause_probable: "initialisation / normalisation : les unités sont mortes
+                 avant d'avoir appris (vanishing early)"
+remèdes:                       # 1..3 candidats, chiffrés
+  - action: "réinitialisation LeCun de la couche k"
+    résultat_possible: {amélioration: 0.6, stagnation: 0.3, aggravation: 0.1}
+  - action: "insérer LayerNorm avant la couche k"
+    résultat_possible: {amélioration: 0.5, stagnation: 0.4, aggravation: 0.1}
+  - action: "diviser lr par 4 et relancer"
+    résultat_possible: {amélioration: 0.3, stagnation: 0.5, aggravation: 0.2}
+coût_retard_estimé: "steps déjà dépensés depuis le début estimé de la pente"
+confiance_initiale: 0.4        # a priori de la littérature, non encore vérifié chez nous
+```
+
+### A.2 Ce que G1 en fait : la branche de l'arbre macro
+
+Le générateur lit le champ `signature` et en tire les tests discriminants — chaque test est choisi parce qu'il sépare le mieux les causes (gain d'information). La règle R-001 n'est pas copiée dans l'arbre : elle **devient un chemin**.
+
+```
+[Racine] Une couche présente-t-elle une anomalie de trajectoire ?
+   │
+   ├─ NON → (autres branches du folding)
+   │
+   └─ OUI : norme_gradient(k) décroît-elle ?
+        │
+        ├─ NON → branche "saturation/explosion" (règle R-00x)
+        │
+        └─ OUI ──► [test 2] fraction_morts(k) > 10 % et croissante ?
+                 │
+                 ├─ NON → branche "vanishing profond" (autre règle)
+                 │
+                 └─ OUI ──► [FEUILLE] cause = "neurones morts précoces"
+                          ├── règle source : R-001
+                          ├── contexte : ViT, ReLU/GELU (portée limitée à ça)
+                          ├── confiance : 0.4 → évolue avec les vérifications
+                          ├── remèdes candidats (3, avec coût du retard chiffré)
+                          └── résultats possibles : distribution C7 attachée
+```
+
+Trois propriétés du pliage illustrées ici :
+
+1. **Un test n'appartient à personne** : « norme_gradient décroît ? » est un nœud partagé par plusieurs règles — R-001 et la règle « saturation » y ont déposé leurs critères. Le générateur fusionne les signatures de toutes les règles C1 dans un seul arbre, au lieu de règles indépendantes qui redondent.
+2. **L'ordre des tests est dérivé, pas écrit** : si une nouvelle règle C1 apporte un test plus discriminant, G3 régénère l'arbre et R-001 se retrouve peut-être deux nœuds plus bas — sans rien réécrire, car l'arbre n'est qu'un index dérivé (G3).
+3. **La feuille porte la distribution de C7** : un run qui suit ce chemin ne reçoit pas seulement « cause probable : neurones morts » — il reçoit la prédiction des résultats possibles pour chaque remède, et la vérification ⑤ compare le résultat obtenu à cette prédiction.
+
+### A.3 Après le premier run qui a suivi cette branche
+
+```yaml
+mise_à_jour_de_la_feuille:     # la boucle ⑤ nourrit la base
+  run: run-2024-014 (mini-ViT, 6 couches, seed 3)
+  chemin: [gradient décroît, morts > 10 %]
+  remède_appliqué: "LayerNorm avant couche k"
+  résultat_obtenu: amélioration    # ← comparé à la distribution prédite (0.5)
+  verdict: conforme → confiance R-001 : 0.4 → 0.55
+  portée: "validé sur la classe des petits modèles uniquement"   # cf. 6.5
+```
+
+### A.4 Ce que l'exemple fait surgir pour Q1
+
+Le format d'une règle doit séparer trois choses souvent confondues :
+
+- la **mesure** (fraction_morts) — ce que les capteurs produisent ;
+- le **motif sur trajectoire** (croissante de > 1 %/époque) — ce que la règle C1 déclare ;
+- le **test d'arbre** (seuil binaire dérivé) — ce que G1 construit, et seul lui-même peut l'optimiser sur les données accumulées.
+
+Une règle C1 n'écrit donc que les deux premiers ; le seuillage du test appartient au générateur.
