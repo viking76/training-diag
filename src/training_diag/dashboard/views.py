@@ -93,3 +93,123 @@ def build_graph_spec(
         )
     lines.append("}")
     return "\n".join(lines)
+
+
+# --- Boucle remèdes D4/D5 -------------------------------------------------------
+
+
+def find_remedy_id(db: str | Path, rule_id: str, action: str) -> str:
+    """Retrouve l'identifiant d'un remède par règle + texte d'action."""
+    from training_diag.kb.schema import connect
+
+    conn = connect(db)
+    row = conn.execute(
+        "SELECT remedy_id FROM remedies WHERE rule_id = ? AND action = ?",
+        (rule_id, action),
+    ).fetchone()
+    conn.close()
+    if row is None:
+        raise ValueError(f"remède introuvable : {rule_id} / « {action} » (import-rules fait ?)")
+    return row[0]
+
+
+def declare_remedy(db: str | Path, run_dir: str | Path, rule_id: str, action: str) -> str:
+    """D4 : l'humain applique le remède hors logiciel puis le déclare ici.
+
+    Le run est enregistré (upsert) s'il ne l'était pas déjà — la vérification D5
+    joint l'application à la table `runs`.
+    """
+    import json
+
+    from training_diag.kb.importer import register_run
+    from training_diag.kb.schema import connect
+    from training_diag.kb.verify import record_application
+
+    conn = connect(db)
+    register_run(conn, run_dir)
+    run_id = json.loads((Path(run_dir) / "meta.json").read_text())["run_id"]
+    remedy_id = find_remedy_id(db, rule_id, action)
+    record_application(conn, run_id, remedy_id)
+    return remedy_id
+
+
+def verify_remedy(
+    db: str | Path, run_dir: str | Path, remedy_id: str, epoch_applied: int, n_epochs: int = 1
+) -> dict:
+    """D5 : compare la perte moyenne de l'époque d'application aux n époques suivantes."""
+    from training_diag.kb.schema import connect
+    from training_diag.kb.verify import mean_loss, record_verification
+
+    conn = connect(db)
+    run_id = conn.execute(
+        "SELECT r.run_id FROM applications a JOIN runs r ON r.run_id = a.run_id"
+        " WHERE a.remedy_id = ? ORDER BY a.app_id DESC LIMIT 1",
+        (remedy_id,),
+    ).fetchone()[0]
+    before = mean_loss(run_dir, epoch_applied, epoch_applied)
+    after = mean_loss(run_dir, epoch_applied + 1, epoch_applied + n_epochs)
+    return record_verification(conn, run_id, remedy_id, before=before, after=after)
+
+
+# --- Navigation folding G1 ------------------------------------------------------
+
+
+def causes_path(tree: dict, df: pd.DataFrame) -> list[dict]:
+    """Questions traversées dans l'arbre pour ce run : « quelles causes restent possibles ?»"""
+    from training_diag.folding.generator import _metric_in_anomaly
+
+    path: list[dict] = []
+    node = tree
+    while node["type"] == "node":
+        anomaly = _metric_in_anomaly(df, node["conditions"])
+        path.append({"metric": node["metric"], "anomaly": anomaly})
+        node = node["yes" if anomaly else "no"]
+    return path
+
+
+def remaining_rules(tree: dict, df: pd.DataFrame, rules: list[dict]) -> list[dict]:
+    """Règles encore possibles à la feuille atteinte (fiches lisible : id, nom, cause)."""
+    from training_diag.folding.generator import evaluate_tree
+
+    fired = {s["rule_id"] for s in evaluate_tree(tree, df, rules)}
+    by_id = {r["id"]: r for r in rules}
+    path = causes_path(tree, df)
+    node = tree
+    for step in path:
+        node = node["yes" if step["anomaly"] else "no"]
+    candidates = [by_id[rule_id] for rule_id in node.get("rules", []) if rule_id in by_id]
+    return [
+        {
+            "rule_id": rule["id"],
+            "nom": rule.get("nom", ""),
+            "cause_probable": rule.get("cause_probable", ""),
+            "declenchee": rule["id"] in fired,
+            "remedes": [r.get("action") for r in rule.get("remedes", [])],
+        }
+        for rule in candidates
+    ]
+
+
+def path_dot(tree: dict, df: pd.DataFrame) -> str:
+    """Graphe DOT du chemin suivi dans l'arbre : questions + feuille finale."""
+    from training_diag.folding.generator import _metric_in_anomaly
+
+    lines = ["digraph F {", '  rankdir="TB";']
+    node = tree
+    parent_id: str | None = None
+    while node["type"] == "node":
+        anomaly = _metric_in_anomaly(df, node["conditions"])
+        node_id = f"q{len(lines)}"
+        color = ALERT_COLORS["high"] if anomaly else OK_COLOR
+        label = f"{node['metric']} en anomalie ?\\n{'OUI' if anomaly else 'NON'}"
+        lines.append(f'  "{node_id}" [shape=diamond, color="{color}", label="{label}"];')
+        if parent_id is not None:
+            lines.append(f'  "{parent_id}" -> "{node_id}";')
+        parent_id = node_id
+        node = node["yes" if anomaly else "no"]
+    leaf_rules = ", ".join(node.get("rules", [])) or "aucune"
+    lines.append(f'  "leaf" [shape=box, label="causes possibles\\n{leaf_rules}"];')
+    if parent_id is not None:
+        lines.append(f'  "{parent_id}" -> "leaf";')
+    lines.append("}")
+    return "\n".join(lines)

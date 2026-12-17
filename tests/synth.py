@@ -2,9 +2,35 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 
-from training_diag.storage.parquet_store import TRAJ_COLUMNS
+from training_diag.storage.parquet_store import TRAJ_COLUMNS, RunStore
+
+
+def make_run_with_loss(tmp_path: Path, losses: list[float], run_id: str = "run-x") -> Path:
+    """Run minimal ne contenant que la perte, une valeur par époque."""
+    run_dir = Path(tmp_path) / run_id
+    store = RunStore(run_dir, meta={"run_id": run_id, "themes": ["avion"]})
+    for epoch, loss in enumerate(losses):
+        store.append(
+            [
+                {
+                    "step": 100 * (epoch + 1),
+                    "epoch": epoch,
+                    "layer": "model",
+                    "metric": "loss",
+                    "theme": None,
+                    "head": None,
+                    "value": float(loss),
+                    "cadence": 500,
+                }
+            ]
+        )
+    store.flush()
+    store.close()
+    return run_dir
 
 
 def rows_for(layer, metric, values, step0=100, theme=None, head=None):
