@@ -45,7 +45,14 @@ Le détail (boucle, granularité temporelle, base de connaissances, catalogue de
 
 ## Statut
 
-Pré-spécification fusionnée (`docs/pre-spec.md` + `docs/architecture.md`) : idées, faisabilité, folding macro/mini, générateur, décisions Q1–Q7 tranchées. Catalogue initial des règles de diagnostic disponible dans `docs/catalogue-c1.md` (10 règles au format YAML, prêtes pour le générateur G1). Aucun code pour l'instant ; prochaine étape : maquettes du dashboard et schéma de persistance Parquet + SQLite.
+Spécification v0.1 complète, tout fusionné dans `main` :
+
+- **Pré-spécification** (`docs/pre-spec.md` + `docs/architecture.md`) : idées, faisabilité des briques, folding macro/mini, générateur, décisions Q1–Q7 tranchées ;
+- **Catalogue C1** (`docs/catalogue-c1.md`) : 10 règles de diagnostic au format YAML (R-001 à R-010), prêtes pour le générateur G1 ;
+- **Maquettes dashboard** (`docs/dashboard-maquettes.md`) : 3 vues (graphe, trajectoires, heatmap) + panneau d'alertes ;
+- **Persistance** (`docs/persistance-spec.md`) : Parquet (trajectoires) + SQLite (base de connaissances), folding comme artefact dérivé.
+
+Aucun code pour l'instant ; prochaine étape : implémentation du plan capteurs (D1 — hooks PyTorch échantillonnés) sur le mini-ViT de référence (Q4).
 
 ## Licence
 
