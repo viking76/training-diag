@@ -157,7 +157,7 @@ Formule de couverture à retenir : *« ~50 % de l'étage ① est du prêt-à-l'e
 
 - La **v1 est tenable** : l'étage capteurs, le plus coûteux et le plus sensible aux bugs, est du côté de l'assemblage (hooks + Captum y compris TCAV + torchinfo) ; l'effort se concentre sur le moteur de règles et la base de connaissances.
 - Le trio **hooks + sondes linéaires + Captum TCAV** suffit à produire des diagnostics explicables dès la v1, **sans SAE** — les SAE restent un amplificateur de lisibilité pour la v2 (E2), pas un prérequis.
-- Les briques retenues conditionnent une **question ouverte** : le format de persistance des trajectoires (Q2), seul composant intermédiaire sans équivalent prêt-à-l'emploi entre capteurs et moteur de règles.
+- Les briques retenues conditionnent la **persistance des trajectoires** (Q2, désormais tranchée : Parquet + SQLite) — seul composant intermédiaire sans équivalent prêt-à-l'emploi entre capteurs et moteur de règles.
 
 ### 6.4 Faisabilité du folding de combinaisons (C6-C7)
 
@@ -198,6 +198,7 @@ Le choix de modèles très très petits transforme la faisabilité de tout le re
 - Maquettes des 3 vues principales (graphe, courbes, heatmap).
 
 ### v1 — Cœur image sur très petits modèles (mini-ViT / JEPA)
+- Modèle de référence : mini-ViT 4-6 couches, ~1M params, sous-ensemble de CIFAR-10 à thèmes étiquetés (Q4).
 - D1, D2, D3 (capteurs + sondes + attributions, image — exhaustifs à l'échelle mini).
 - A1, A2, A3, A6 (graphe, courbes, heatmaps, fiche modèle).
 - B1, B2, B6, B7 (moteur de signatures, coût du retard, capteur JEPA, confiance).
@@ -233,12 +234,19 @@ Le choix de modèles très très petits transforme la faisabilité de tout le re
 
 ## 10. Questions ouvertes
 
+### 10.1 Décisions tranchées (revue de la pré-spec)
+
+| # | Décision | Choix retenu | Conséquence |
+|---|---|---|---|
+| Q1 | Format d'une règle de diagnostic | **YAML déclaratif** — mesures + motifs déclarés à la main (cf. annexe A) ; les seuils des tests d'arbre restent optimisés par G1 | le moteur B lit du YAML, G1 dérive les tests ; lisible et éditable sans code |
+| Q2 | Persistance | **Parquet + SQLite** — Parquet pour les trajectoires (colonnes, analyse, léger), SQLite pour règles, évidences, métadonnées (requêtes, intégrité) | instrumentation et rejouabilité adossées à deux formats éprouvés |
+| Q3 | Socle du dashboard | **Streamlit** — web local Python, prototypes rapides, suffisant pour la v1 ; migration possible plus tard | le plan VISUALISATION démarre vite, vues couplées prioritaires |
+| Q4 | Modèle de référence v1 | **Mini-ViT 4-6 couches, ~1M params**, sur un sous-ensemble de CIFAR-10 à thèmes étiquetés | banc de test du folding mini : assez gros pour l'architecture ViT, assez petit pour l'instrumentation exhaustive |
+
+### 10.2 Questions restantes
+
 | # | Question | Impact |
 |---|---|---|
-| Q1 | Format exact d'une règle de diagnostic (DSL ? formule sur séries ? code déclaré ?) | cœur du moteur B |
-| Q2 | Persistance des trajectoires (fichiers parquet ? SQLite ?) | instrumentation + rejouabilité |
-| Q3 | Socle du dashboard (web local type Streamlit/Dash ? couplage W&B pour le brut ?) | plan visualisation |
-| Q4 | Modèle et dataset de référence v1 (très petit ViT type I-JEPA — taille exacte à fixer : combien de couches/paramètres pour rester exhaustivement instrumentable, dataset à thèmes étiquetés) | banc de test des règles |
 | Q5 | Combien de thèmes suivre simultanément sans exploser le coût des sondes ? | granularité temporelle |
 | Q6 | Les thèmes sont-ils toujours étiquetés à la main, ou découvrables (clustering non supervisé) en v1.x ? | périmètre C/D |
 | Q7 | Licence du projet | diffusion |
@@ -256,7 +264,7 @@ Le choix de modèles très très petits transforme la faisabilité de tout le re
 
 ## Annexe A — Exemple : une règle C1 dans le générateur de folding macro (G1)
 
-> Format illustratif uniquement — le format réel est la question ouverte Q1. La règle d'exemple est la plus classique du catalogue : les neurones morts (dying units). On montre les deux formes qu'elle prend : l'entrée du catalogue C1 (la matière première du générateur), puis la branche que G1 en dérive dans l'arbre macro.
+> Format illustratif, désormais aligné sur la décision Q1 : le format retenu est le **YAML déclaratif** ci-dessous (mesures + motifs écrits à la main, seuils des tests dérivés par G1). La règle d'exemple est la plus classique du catalogue : les neurones morts (dying units). On montre les deux formes qu'elle prend : l'entrée du catalogue C1 (la matière première du générateur), puis la branche que G1 en dérive dans l'arbre macro.
 
 ### A.1 La règle dans le catalogue C1
 
@@ -330,9 +338,9 @@ mise_à_jour_de_la_feuille:     # la boucle ⑤ nourrit la base
   portée: "validé sur la classe des petits modèles uniquement"   # cf. 6.5
 ```
 
-### A.4 Ce que l'exemple fait surgir pour Q1
+### A.4 Ce que l'exemple fixe pour Q1 (désormais tranchée : YAML déclaratif)
 
-Le format d'une règle doit séparer trois choses souvent confondues :
+Le format retenu sépare trois choses souvent confondues :
 
 - la **mesure** (fraction_morts) — ce que les capteurs produisent ;
 - le **motif sur trajectoire** (croissante de > 1 %/époque) — ce que la règle C1 déclare ;
