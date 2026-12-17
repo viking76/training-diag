@@ -53,6 +53,8 @@ Les idées émergées lors des échanges, regroupées et numérotées pour servi
 - **C3 — Enrichissement statistique** : chaque remède appliqué + vérifié devient une ligne (signal ↔ cause ↔ remède ↔ résultat) ; les recommandations futures s'appuient sur ce qui a marché *chez l'utilisateur*.
 - **C4 — Évolution vers un graphe causal** (plus tard) : distinguer corrélation et cause, remonter à la racine commune de plusieurs symptômes.
 - **C5 — Journal de run explorable** : historique des alertes, décisions humaines, vérifications — la mémoire du projet.
+- **C6 — Folding de l'espace de combinaisons** : la base n'est pas une liste plate de règles mais un **espace combinatoire replié en structure navigable** — chaque chemin est une combinaison *contexte × signaux × cause × remède* ; l'arbre ne stocke que les branches observées ou plausibles, et se déplie au fil des runs (voir 6.4).
+- **C7 — Résultats possibles attachés à chaque combinaison** : chaque combinaison porte la distribution de ses **résultats observés** (amélioration, stagnation, aggravation, effet secondaire sur un autre thème) → la boucle ⑤ ne compare pas seulement « avant/après », elle compare le résultat obtenu aux **résultats possibles prédits** ; un résultat inattendu est un contre-exemple qui raffine la branche.
 
 ### D. Boucle et instrumentation
 
@@ -100,10 +102,12 @@ Les idées émergées lors des échanges, regroupées et numérotées pour servi
 | **Diagnostic** | interprétation d'un signal | cause probable, explication en langage clair, confiance |
 | **Remède** | amélioration proposée | actions concrètes, confiance, coût estimé, conditions d'application |
 | **Application de remède** | décision humaine tracée | remède choisi, moment, paramètres |
+| **Combinaison** | branche du folding (C6) | contexte, ensemble de signaux, cause, remède, confiance |
+| **Résultat possible** | issue attachée à une combinaison (C7) | type (amélioration / stagnation / aggravation / effet secondaire), trajectoire attendue, fréquence observée |
 | **Vérification** | issu de la boucle ⑤ | trajectoires avant/après, verdict (confirmé/abandonné) |
 | **Règle de diagnostic** | entrée de la base | signature (formule sur trajectoires), contexte d'indexation, confiance courante, historique |
 
-Chaînage naturel : `Run → Métriques → Signaux → Diagnostics → Remèdes → Applications → Vérifications → mise à jour des Règles`.
+Chaînage naturel : `Run → Métriques → Signaux → Diagnostics → Remèdes → Applications → Vérifications → mise à jour des Règles et des Résultats possibles`.
 
 ## 6. Analyse de faisabilité : briques technologiques et couverture
 
@@ -139,6 +143,26 @@ Formule de couverture à retenir : *« ~50 % de l'étage ① est du prêt-à-l'e
 - Le trio **hooks + sondes linéaires + Captum TCAV** suffit à produire des diagnostics explicables dès la v1, **sans SAE** — les SAE restent un amplificateur de lisibilité pour la v2 (E2), pas un prérequis.
 - Les briques retenues conditionnent une **question ouverte** : le format de persistance des trajectoires (Q2), seul composant intermédiaire sans équivalent prêt-à-l'emploi entre capteurs et moteur de règles.
 
+### 6.4 Faisabilité du folding de combinaisons (C6-C7)
+
+L'idée : représenter la base de connaissances comme un **folding** — un espace de combinaisons possibles (contexte × signaux × causes × remèdes) replié en structure navigable, chaque branche portant ses résultats possibles et observés.
+
+**L'obstacle : l'explosion combinatoire.** Une énumération naïve est impossible : sur un ViT typique, ~12 couches × ~10 métriques × ~10 formes de signature × ~20 thèmes × ~10 causes × ~10 remèdes ≈ **des millions de combinaisons**, avant même le contexte (architecture, données). Aucune équipe ne peut authoriser cette table à la main.
+
+**Le folding est précisément la réponse à cet obstacle.** Trois mécanismes replient l'espace à une taille maîtrisable :
+
+1. **Folding arborescent par tests discriminants** : l'arbre ne se déplie que sur les questions qui séparent vraiment les causes (ex. « le gradient de la couche k est-il faible ? » élimine la moitié des branches). Un arbre de quelques centaines de nœuds couvre l'espace utile — c'est la structure classique des arbres de décision, appliquée au diagnostic d'entraînement.
+2. **Croissance incrémentale** : au départ, seules les branches des règles expertes amorcées existent (C1). Chaque run ajoute les branches qu'il a réellement parcourues. La base ne stocke jamais que le chemin parcouru, jamais l'énumération.
+3. **Généralisation par contexte** : une branche apprise sur un run se propage aux runs de contexte voisin (même famille d'architecture, même ordre de grandeur) avec une confiance décroissante — c'est ce qui évite de réapprendre chaque combinaison depuis zéro.
+
+**Ce que le folding apporte au-delà de C1-C3 plats** :
+
+- **Navigation** : l'utilisateur peut explorer l'arbre (« quelles causes sont encore possibles vu les 3 signaux déjà observés ? ») — l'arbre *prune* les hypothèses en temps réel, au lieu de lister des règles indépendantes.
+- **Résultats possibles prédictibles (C7)** : avant d'appliquer un remède, la branche prédit la distribution des résultats ; la vérification ⑤ devient une comparaison prédit/obtenu, donc un test plus rigoureux qu'un simple « ça a marché ? ».
+- **Détection des trous** : une branche sans résultat observé = une zone de la base à instruire ; les runs à venir savent ce qu'ils doivent apprendre.
+
+**Risque principal** : sur-pliage — un arbre trop précoce fige des découpages qui ne correspondent pas aux vraies causes. Parade : les nœuds internes restent réorganisables (la structure est un index, pas une vérité) ; le graphe causal (C4, v2) est le stade où le pliage devient causal et se fige, seulement après accumulation de runs vérifiés.
+
 ## 7. Périmètre par version
 
 ### v0.1 — Preuve de conception (pas de code produit, spécification)
@@ -154,7 +178,7 @@ Formule de couverture à retenir : *« ~50 % de l'étage ① est du prêt-à-l'e
 - D4, D5 (humain dans la boucle, vérification).
 
 ### v1.x — Consolidation
-- A4 (carte thèmes), A5 (film), B3, B4, B5 (signatures avancées), C3 (enrichissement statistique), E4 (comparaison de runs).
+- A4 (carte thèmes), A5 (film), B3, B4, B5 (signatures avancées), C3 (enrichissement statistique), C6-C7 (folding de combinaisons et résultats possibles — v1 livre l'arbre minimal amorcé par C1, v1.x le fait croître et prédire), E4 (comparaison de runs).
 
 ### v2 — Texte et au-delà
 - E1 (modalité texte), E2 (features SAE), C4 (graphe causal).
