@@ -91,7 +91,7 @@ Composants Streamlit pressentis (indicatifs, à confirmer à l'implémentation) 
 ## 3. Vue Heatmap — cartes par patch (A3)
 
 ```
-   image d'entrée (batch courant)          erreur de prédiction JEPA (R-006)
+   image d'entrée (batch courant)          erreur de prédiction JEPA (R-006, v1.x)
   ┌─────────────────────┐               ┌─────────────────────┐
   │ ░░░░░░░│▒▒▒▒│░░░░░░░│               │        │▓▓▓▓│       │
   │ ░░░░░░░│▒▒▒▒│░░░░░░░│    ────►      │  ░░░░  │▓▓▓▓│  ░░░  │
@@ -126,7 +126,7 @@ Composants Streamlit pressentis (indicatifs, à confirmer à l'implémentation) 
  │   Remèdes : [élargir la couche] [rééquilibrer batchs]     │
  │   [Voir dans Graphe]  [Voir dans Trajectoires]            │
  ├──────────────────────────────────────────────────────────┤
- │ R-006 representation gap — thème « texture »              │
+ │ R-007 déséquilibre de données — thème « texture »         │
  │   ...                                                     │
  └──────────────────────────────────────────────────────────┘
 ```

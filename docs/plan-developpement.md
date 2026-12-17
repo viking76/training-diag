@@ -55,7 +55,7 @@ Stack : Python ≥ 3.10, PyTorch, Captum, pyarrow/pandas, SQLite (stdlib), Strea
 
 - Sondes linéaires par thème, entraînées à la volée sur activations gelées, une fois par époque → `contribution(t, k)`, `perf_theme(t)`.
 - Mesures dérivées des sondes, requises par les règles de conflit : `capacité_utilisée(k)` (rang effectif, R-005) et `angle_representations(t1, t2, k)` (R-009).
-- Captum : LayerGradCam, LayerActivation ; erreur de prédiction par patch (capteur gratuit B6 si le modèle a un predictor — sinon cette mesure attend la phase JEPA).
+- Captum : LayerGradCam, LayerActivation ; erreur de prédiction par patch (capteur B6 : reportée avec le prétexte JEPA en v1.x, décision Q8).
 - Écriture dans le même Parquet (`theme`, `head` remplis).
 - **Sortie de phase** : matrice thèmes × couches par époque, exportable. *C'est la matière première de toutes les vues et de toutes les règles.*
 
