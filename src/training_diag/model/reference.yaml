@@ -1,0 +1,10 @@
+# Config du mini-ViT de référence — FIGÉE pour la v1 (cf. plan P1, décision Q4).
+# Toute modification invalide les comparaisons entre runs.
+img_size: 32
+patch_size: 8
+dim: 128
+depth: 6
+heads: 4
+mlp_ratio: 3
+n_classes: 5   # = nombre de thèmes suivis (Q5)
+dropout: 0.0

@@ -1,0 +1,30 @@
+# Run de référence v1 (Q4/Q5) — modèle figé cf. src/training_diag/model/reference.yaml
+out_dir: runs
+seed: 0
+device: auto            # auto = cuda si disponible, sinon cpu
+dataset: synthetic      # synthetic | cifar10 (télécharge dans .data/)
+themes: [avion, oiseau, chat, cheval, navire]   # Q5 — à valider
+theme_classes:          # CIFAR-10 : classes par thème (dataset: cifar10)
+  avion: [0]
+  oiseau: [2]
+  chat: [3]
+  cheval: [7]
+  navire: [8]
+epochs: 2
+steps_per_epoch: 50
+batch_size: 32
+lr: 0.001
+model:
+  img_size: 32
+  patch_size: 8
+  dim: 128
+  depth: 6
+  heads: 4
+  mlp_ratio: 3
+  n_classes: 5
+  dropout: 0.0
+sensors:                # rythmes (pre-spec §2) et bornes
+  sample_every_step: 50
+  interval_steps: 500
+  saturation_bound: 6.0
+  dead_eps: 1.0e-8

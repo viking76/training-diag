@@ -62,9 +62,14 @@ Aucun code pour l'instant ; le plan de développement est dans [`docs/plan-devel
 ## Développement
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # ou GPU selon la machine
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # ou GPU selon la machine
 pip install -e ".[dev]"
 ruff check . && pytest
+
+# Run de référence (P1) :
+python -m training_diag.runner --config configs/reference_run.yaml
+# Banc d'overhead :
+python experiments/bench_overhead.py
 ```
 
 ## Licence
