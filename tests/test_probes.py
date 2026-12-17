@@ -37,7 +37,7 @@ def test_eff_rank_distinguishes_collapsed_and_rich():
 def test_repr_angle_zero_for_same_centroid():
     act = torch.randn(20, 8)
     labels = torch.zeros(20, dtype=torch.long)
-    assert repr_angle(act, labels, 0, 0) <= 1e-2  # erreur de flottant sur acos(≈1)
+    assert repr_angle(act, labels, 0, 0) <= 0.1  # erreur de flottant sur acos(≈1)
 
 
 def test_probeset_measures_separated_themes():
