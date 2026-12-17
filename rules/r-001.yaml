@@ -1,0 +1,17 @@
+id: R-001
+nom: "neurones morts (dying units)"
+contexte: {architecture: [MLP, ViT], activation: [ReLU, GELU], modalite: image}
+confiance_initiale: 0.4
+cause_probable: "initialisation/normalisation : unités mortes avant d'avoir appris"
+remedes:
+  - action: "réinitialisation LeCun de la couche k"
+    resultats_possibles: {amelioration: 0.6, stagnation: 0.3, aggravation: 0.1}
+  - action: "insérer LayerNorm avant la couche k"
+    resultats_possibles: {amelioration: 0.5, stagnation: 0.4, aggravation: 0.1}
+  - action: "diviser lr par 4 et relancer"
+    resultats_possibles: {amelioration: 0.3, stagnation: 0.5, aggravation: 0.2}
+detect:
+  scope: layer
+  conditions:
+    - {metric: frac_dead, op: slope_per_epoch_gt, value: 0.01}
+    - {metric: grad_norm, layer: same, op: ratio_baseline_lt, value: 0.10}

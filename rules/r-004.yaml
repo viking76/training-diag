@@ -1,0 +1,17 @@
+id: R-004
+nom: "collapse d'attention"
+contexte: {architecture: [ViT], modalite: image}
+confiance_initiale: 0.35
+cause_probable: "effondrement de la diversité des têtes d'attention"
+remedes:
+  - action: "renforcer la régularisation d'entropie d'attention"
+    resultats_possibles: {amelioration: 0.5, stagnation: 0.3, aggravation: 0.2}
+  - action: "réduire le nombre de têtes / augmenter la taille de tête"
+    resultats_possibles: {amelioration: 0.4, stagnation: 0.4, aggravation: 0.2}
+  - action: "abandonner (attention sélective légitime) et marquer le cas"
+    resultats_possibles: {amelioration: 0.0, stagnation: 1.0, aggravation: 0.0}
+detect:
+  scope: attention
+  conditions:
+    - {metric: attn_entropy, op: drop_pct_gt, value: 0.5}
+    - {metric: attn_gini, op: last_gt, value: 0.9}

@@ -1,0 +1,17 @@
+id: R-007
+nom: "déséquilibre de données entre thèmes"
+contexte: {sondes_themes: active, dataset: etiquete}
+confiance_initiale: 0.45
+cause_probable: "le thème t2 est trop rare dans les batchs pour être appris"
+remedes:
+  - action: "rééchantillonner les batchs (sur-échantillonnage du thème rare)"
+    resultats_possibles: {amelioration: 0.6, stagnation: 0.3, aggravation: 0.1}
+  - action: "augmentation de données ciblée sur le thème rare"
+    resultats_possibles: {amelioration: 0.5, stagnation: 0.4, aggravation: 0.1}
+  - action: "poids de loss par thème (rebalancement pondéré)"
+    resultats_possibles: {amelioration: 0.4, stagnation: 0.4, aggravation: 0.2}
+detect:
+  scope: model
+  conditions:
+    - {metric: perf_theme, op: theme_gap_gt, value: 0.2}
+    - {metric: freq_theme, op: freq_ratio_gt, value: 3.0}

@@ -1,0 +1,14 @@
+id: R-006
+nom: "representation gap (JEPA)"
+contexte: {architecture: [ViT-JEPA], modalite: image}
+confiance_initiale: 0.35
+portee: "requiert le prétexte JEPA — actif en v1.x (décision Q8, pré-spec 10.1)"
+cause_probable: "le thème t est sous-représenté ou trop variable dans le latent"
+remedes:
+  - action: "augmenter la présence du thème t dans les données"
+    resultats_possibles: {amelioration: 0.5, stagnation: 0.4, aggravation: 0.1}
+  - action: "adapter le masquage (cibler le thème t plus souvent)"
+    resultats_possibles: {amelioration: 0.4, stagnation: 0.4, aggravation: 0.2}
+  - action: "exclure le thème t du suivi"
+    resultats_possibles: {amelioration: 0.0, stagnation: 1.0, aggravation: 0.0}
+detect: null

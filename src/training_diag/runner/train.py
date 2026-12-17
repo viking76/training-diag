@@ -11,6 +11,7 @@ import torch.nn as nn
 import yaml
 
 from training_diag.model.vit import MiniViT, ViTConfig
+from training_diag.probes import ProbeSet, collect_activations
 from training_diag.sensors.hooks import SensorConfig, SensorHarness
 from training_diag.storage.parquet_store import RunStore
 
@@ -59,6 +60,52 @@ def load_cifar10_subset(cfg: dict) -> tuple[torch.Tensor, torch.Tensor]:
     return torch.cat(images), torch.cat(themes)
 
 
+def probe_pass(
+    model,
+    probeset: ProbeSet,
+    acts: dict[str, torch.Tensor],
+    subset_labels,
+    epoch: int,
+    step: int,
+    cfg: dict,
+) -> list[dict]:
+    """Passe de sonde D2 en fin d'époque : mesures par couche + agrégats « model »."""
+    records = probeset.measures(acts, subset_labels, epoch)
+    for rec in records:
+        rec["step"] = step
+        rec["cadence"] = -1  # cadence époque
+    agg: dict[tuple[int, str], list[float]] = {}
+    for rec in records:
+        if rec["metric"] in ("perf_theme", "contribution") and rec["theme"] is not None:
+            agg.setdefault((rec["theme"], rec["metric"]), []).append(rec["value"])
+    for (theme, metric), values in sorted(agg.items()):
+        records.append(
+            {
+                "layer": "model",
+                "metric": metric,
+                "theme": theme,
+                "value": sum(values) / len(values),
+                "epoch": epoch,
+                "step": step,
+                "cadence": -1,
+            }
+        )
+    return records
+
+
+def make_probeset(model: MiniViT, n_themes: int, cfg: dict, seed: int) -> ProbeSet:
+    """Sondes linéaires sur la sortie de chaque bloc (warm start : refitées chaque époque)."""
+    flat_dim = model.cfg.n_patches * model.cfg.dim
+    dims = {f"blocks.{i}": flat_dim for i in range(len(model.blocks))}
+    return ProbeSet(
+        dims,
+        n_themes,
+        lr=cfg.get("lr", 1e-2),
+        steps=cfg.get("steps", 200),
+        seed=seed,
+    )
+
+
 def run_training(cfg: dict, out_dir: str | Path = "runs") -> dict:
     """Entraîne le mini-ViT avec capteurs et stockage ; renvoie un résumé."""
     seed = int(cfg["seed"])
@@ -68,12 +115,19 @@ def run_training(cfg: dict, out_dir: str | Path = "runs") -> dict:
 
     model = MiniViT(ViTConfig(**cfg["model"])).to(device)
     sensors = SensorHarness(model, SensorConfig(**cfg.get("sensors", {})), n_themes=len(themes))
+    probe_cfg = cfg.get("probe", {})
 
     if cfg.get("dataset", "synthetic") == "cifar10":
         images, labels = load_cifar10_subset(cfg)
     else:
         images, labels = build_synthetic(cfg)
     images, labels = images.to(device), labels.to(device)
+
+    probeset = None
+    if probe_cfg.get("enabled", True):
+        n = min(probe_cfg.get("size", 128), len(images))
+        subset_images, subset_labels = images[:n], labels[:n]
+        probeset = make_probeset(model, len(themes), probe_cfg, seed)
 
     run_id = cfg.get("run_id") or f"run-{time.strftime('%Y%m%d-%H%M%S')}-s{seed}"
     run_dir = Path(out_dir) / run_id
@@ -93,6 +147,7 @@ def run_training(cfg: dict, out_dir: str | Path = "runs") -> dict:
             "seed": seed,
             "device": device,
             "sensors": asdict(sensors.cfg),
+            "probe": probe_cfg,
         },
     )
 
@@ -120,6 +175,18 @@ def run_training(cfg: dict, out_dir: str | Path = "runs") -> dict:
             global_step += 1
         avg = sum(losses[-cfg["steps_per_epoch"] :]) / cfg["steps_per_epoch"]
         store.append_event("epoch_summary", epoch=epoch, payload={"avg_loss": avg})
+        if probeset is not None:
+            probe_layers = [(f"blocks.{i}", block) for i, block in enumerate(model.blocks)]
+            acts = collect_activations(
+                model,
+                probe_layers,
+                subset_images,
+                batch_size=probe_cfg.get("batch", 64),
+            )
+            probeset.fit(acts, subset_labels)
+            store.append(
+                probe_pass(model, probeset, acts, subset_labels, epoch, global_step, probe_cfg)
+            )
 
     store.flush()
     store.close()

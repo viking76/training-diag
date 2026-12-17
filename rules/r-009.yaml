@@ -1,0 +1,17 @@
+id: R-009
+nom: "conflit émergent entre thèmes"
+contexte: {sondes_themes: active, dataset: etiquete}
+confiance_initiale: 0.25
+cause_probable: "deux thèmes jusqu'ici compatibles commencent à se partager la même capacité"
+remedes:
+  - action: "surveiller activement (priorité de monitoring sur la couche k)"
+    resultats_possibles: {amelioration: 0.2, stagnation: 0.6, aggravation: 0.2}
+  - action: "élargir préventivement la couche k si la tendance confirme"
+    resultats_possibles: {amelioration: 0.5, stagnation: 0.4, aggravation: 0.1}
+  - action: "rééquilibrer les batchs pour ralentir la divergence"
+    resultats_possibles: {amelioration: 0.3, stagnation: 0.5, aggravation: 0.2}
+detect:
+  scope: layer
+  conditions:
+    - {metric: repr_angle, op: drop_pct_gt, value: 0.15}
+    - {metric: contribution, op: slope_per_epoch_gt, value: 0.0}

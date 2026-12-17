@@ -141,6 +141,6 @@ class SensorHarness:
         rec("model", "loss", loss)
         counts = torch.bincount(targets, minlength=self.n_themes)
         for theme_idx, count in enumerate(counts.tolist()):
-            rec("model", "freq_theme", count / max(len(targets), 1), theme=theme_idx)
+            rec("model", "freq_theme", count / max(len(targets), 1), theme=str(theme_idx))
 
         return recs
