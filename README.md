@@ -77,10 +77,12 @@ Python ≥ 3.10. Pour le GPU, remplacer la première ligne d'install par les whe
 
 ## Démarrage rapide
 
+Toutes les commandes passent par la CLI unifiée `python -m training_diag <commande>`.
+
 ### 1. Lancer un run instrumenté
 
 ```bash
-python -m training_diag.runner --config configs/reference_run.yaml
+python -m training_diag run --config configs/reference_run.yaml
 # → runs/<run-id>/ : meta.json, trajectories/part-*.parquet, events/
 
 # Variantes :
@@ -93,11 +95,11 @@ Le run produit les trajectoires au format long (Parquet) : mesures de base (acti
 ### 2. Base de connaissances et diagnostic post-mortem
 
 ```bash
-python -m training_diag.kb import-rules --rules rules          # importe les 10 règles YAML
-python -m training_diag.kb register-run --run runs/<run-id>    # enregistre un run
-python -m training_diag.kb evaluate --rules rules --run runs/<run-id>   # détecte → signaux en base
-python -m training_diag.kb rules                               # règles + confiance
-python -m training_diag.kb signals --run runs/<run-id>         # signaux du run
+python -m training_diag kb import-rules --rules rules          # importe les 10 règles YAML
+python -m training_diag kb register-run --run runs/<run-id>    # enregistre un run
+python -m training_diag kb evaluate --rules rules --run runs/<run-id>   # détecte → signaux en base
+python -m training_diag kb rules                               # règles + confiance
+python -m training_diag kb signals --run runs/<run-id>         # signaux du run
 ```
 
 Par défaut la base vit dans `kb/knowledge.sqlite` (option `--db`).
@@ -105,19 +107,15 @@ Par défaut la base vit dans `kb/knowledge.sqlite` (option `--db`).
 ### 3. Dashboard
 
 ```bash
-streamlit run src/training_diag/dashboard/app.py runs/ -- --rules rules
+python -m training_diag dashboard runs/ --rules rules
 ```
 
-Quatre onglets : **Trajectoires** (courbes par couche), **Graphe** (thèmes → couches, coloré par alertes), **Heatmap** (maquette, attend les images du run), **Alertes** (diagnostic, confiance, coût du retard, remèdes proposés).
+Cinq onglets : **Trajectoires** (courbes par couche), **Graphe** (thèmes → couches, coloré par alertes), **Causes** (navigation dans l'arbre de folding : quelles causes restent possibles ?), **Heatmap** (maquette, attend les images du run), **Alertes** (diagnostic, confiance, coût du retard, remèdes + **boucle D4/D5** : déclarer le remède appliqué, puis vérifier avant/après — verdict et mise à jour de la confiance).
 
 ### 4. Folding (arbre de diagnostic dérivé)
 
 ```bash
-python -c "
-from training_diag.kb.schema import connect
-from training_diag.folding import generate_from_dir
-generate_from_dir('rules', 'folding.json', connect('kb/knowledge.sqlite'))
-"
+python -m training_diag folding --rules rules --out folding.json --db kb/knowledge.sqlite
 ```
 
 Régénère l'arbre à chaque changement de règles et le versionne dans `folding_versions`.
@@ -126,7 +124,7 @@ Régénère l'arbre à chaque changement de règles et le versionne dans `foldin
 
 ```bash
 python experiments/make_provocation_runs.py --out experiments/configs
-python -m training_diag.runner --config experiments/configs/r003-lr-eleve.yaml
+python -m training_diag run --config experiments/configs/r003-lr-eleve.yaml
 ```
 
 Chaque config dérive du run de référence et provoque un symptôme (lr élevé → R-003, …). Les variantes `init_noise` (R-001) et `imbalance` (R-007) posent des paramètres `provocation:` que le runner ignore encore — seules les provocations par hyperparamètre (lr) sont actives.

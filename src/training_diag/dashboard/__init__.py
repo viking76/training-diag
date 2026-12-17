@@ -3,8 +3,25 @@
 from training_diag.dashboard.views import (
     alerts_panel_data,
     build_graph_spec,
+    causes_path,
+    declare_remedy,
     filter_metric,
+    find_remedy_id,
     load_run,
+    path_dot,
+    remaining_rules,
+    verify_remedy,
 )
 
-__all__ = ["alerts_panel_data", "build_graph_spec", "filter_metric", "load_run"]
+__all__ = [
+    "alerts_panel_data",
+    "build_graph_spec",
+    "causes_path",
+    "declare_remedy",
+    "filter_metric",
+    "find_remedy_id",
+    "load_run",
+    "path_dot",
+    "remaining_rules",
+    "verify_remedy",
+]
