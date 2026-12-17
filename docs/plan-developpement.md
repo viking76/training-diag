@@ -46,7 +46,7 @@ Stack : Python ≥ 3.10, PyTorch, Captum, pyarrow/pandas, SQLite (stdlib), Strea
 ### Phase 1 — Le banc : mini-ViT + capteurs D1 [M]
 
 - Mini-ViT 4-6 couches (~1M params), pipeline CIFAR-10 avec sous-ensembles à thèmes étiquetés (ciel, texture, visage, …) — 3 à 5 thèmes (Q5).
-- Capteurs D1 : hooks `register_forward_hook` échantillonnés (3 rythmes de la section 2 de la pré-spec), mesures `frac_dead`, `act_norm`, `grad_norm`, `loss` d'abord.
+- Capteurs D1 : hooks `register_forward_hook` échantillonnés (3 rythmes de la section 2 de la pré-spec). Mesures de base (couverture complète des règles hors sondes) : `frac_dead`, `act_norm`, `grad_norm`, `loss`, `quantile_p99`, `fraction_saturée`, `attn_entropy`, `attn_gini`, `delta_poids`, `freq_theme`.
 - Écriture Parquet (format long de `persistance-spec.md`), buffers, flush périodique.
 - **Tests** : les mesures d'un run de 2 époques sont reproductibles à seed fixe ; overhead mesuré < 5 %.
 - **Sortie de phase** : `python -m training_diag.runner --config …` produit un `runs/<id>/trajectories.parquet` complet et rejouable. *Premier jalon vérifiable : on peut déjà tracer des courbes depuis un notebook.*
@@ -54,6 +54,7 @@ Stack : Python ≥ 3.10, PyTorch, Captum, pyarrow/pandas, SQLite (stdlib), Strea
 ### Phase 2 — Sondes et attribution D2/D3 [M]
 
 - Sondes linéaires par thème, entraînées à la volée sur activations gelées, une fois par époque → `contribution(t, k)`, `perf_theme(t)`.
+- Mesures dérivées des sondes, requises par les règles de conflit : `capacité_utilisée(k)` (rang effectif, R-005) et `angle_representations(t1, t2, k)` (R-009).
 - Captum : LayerGradCam, LayerActivation ; erreur de prédiction par patch (capteur gratuit B6 si le modèle a un predictor — sinon cette mesure attend la phase JEPA).
 - Écriture dans le même Parquet (`theme`, `head` remplis).
 - **Sortie de phase** : matrice thèmes × couches par époque, exportable. *C'est la matière première de toutes les vues et de toutes les règles.*
@@ -69,7 +70,7 @@ Stack : Python ≥ 3.10, PyTorch, Captum, pyarrow/pandas, SQLite (stdlib), Strea
 
 - Lecteur YAML (mesures + motifs, annexe A / Q1) ; interpréteur de motifs sur trajectoires : pente, stagnation, croisement, ratio à fenêtre.
 - Évaluation des 10 règles sur les runs enregistrés ; alertes écrites dans `signals`.
-- Jeu de runs de provocation : configurer volontairement chaque symptôme (mauvaise init pour R-001, lr élevé pour R-003, déséquilibre CIFAR pour R-007…) — chaque règle doit se déclencher sur son run provoqué et **pas** sur le run sain.
+- Jeu de runs de provocation : configurer volontairement chaque symptôme (mauvaise init pour R-001, lr élevé pour R-003, déséquilibre CIFAR pour R-007…) — chaque règle doit se déclencher sur son run provoqué et **pas** sur le run sain. R-006 est reportée avec le prétexte JEPA (v1.x, décision Q8) : le jalon J4 couvre 9 règles.
 - **Sortie de phase** : matrice de détection règle × run de test, publiée dans le README des expériences. *C'est le cœur de la valeur : c'est ici que le projet prouve ou pas son intérêt.*
 
 ### Phase 5 — Boucle complète B2/B7/C2/C5/D4/D5 [M]

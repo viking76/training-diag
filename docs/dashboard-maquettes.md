@@ -23,7 +23,7 @@
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-Composants Streamlit pressentis (indicatifs, à confirmer à l'implémentation) : graphe → `st.graphviz_chart` ou pyvis ; courbes → Altair via `st.altair_chart` (interactivité sélection) ; heatmap → `st.image` + superposition calculée ; curseur → `st.slider` ; rafraîchissement → `st.autorefresh` pendant un run actif.
+Composants Streamlit pressentis (indicatifs, à confirmer à l'implémentation) : graphe → `st.graphviz_chart` ou pyvis ; courbes → Altair via `st.altair_chart` (interactivité sélection) ; heatmap → `st.image` + superposition calculée ; curseur → `st.slider` ; rafraîchissement → `streamlit-autorefresh` (composant tiers, pas natif) pendant un run actif.
 
 ## 1. Vue Graphe — thèmes → couches (A1)
 
@@ -101,7 +101,7 @@ Composants Streamlit pressentis (indicatifs, à confirmer à l'implémentation) 
    époque 3 — curseur step 12 400         médiane tous thèmes : 0.21
 ```
 
-**Contenu** : image d'entrée à gauche, superposition à droite (Grad-CAM Captum D3, ou erreur de prédiction par patch — capteur gratuit B6). Sélecteur de mode : erreur de prédiction / attribution / contribution du thème sélectionné. Statistiques du thème sous l'image (médiane, quantiles, comparaison aux autres thèmes).
+**Contenu** : image d'entrée à gauche, superposition à droite (Grad-CAM Captum D3, ou erreur de prédiction par patch — capteur gratuit B6, disponible à partir de l'intégration JEPA : v1.x, décision Q8). Sélecteur de mode : erreur de prédiction (v1.x) / attribution / contribution du thème sélectionné. Statistiques du thème sous l'image (médiane, quantiles, comparaison aux autres thèmes).
 
 **Interactions** :
 

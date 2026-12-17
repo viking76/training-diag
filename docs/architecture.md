@@ -1,5 +1,7 @@
 # Architecture — training-diag
 
+> **Document historique** (premier cadrage, antérieur à la pré-spécification). Les décisions finales sont dans [`pre-spec.md`](pre-spec.md) §10.1 (Q1–Q8) ; la section 7 ci-dessous (« À trancher ensuite ») est obsolète — toutes ces décisions sont prises. Les règles annoncées sont détaillées dans [`catalogue-c1.md`](catalogue-c1.md).
+
 Document de cadrage. Il définit la boucle de diagnostic, la granularité temporelle des capteurs, l'architecture en trois plans, la conception de la base de connaissances et le premier catalogue de règles.
 
 ---
