@@ -80,6 +80,12 @@ Les idées émergées lors des échanges, regroupées et numérotées pour servi
 - **F3 — Folding mini** : le repli de l'espace des combinaisons **à l'intérieur d'un modèle** — par couche, neurone ou connexion : configuration locale (init, taille, ordre des données) × trajectoire locale (poids, activations, vecteurs) × effet local observé. C'est l'espace que l'échelle minuscule rend **énumérable et expérimentable** : un plan d'expériences quasi exhaustif devient possible sur un mini-modèle, là où il serait impensable sur un grand.
 - **F4 — Couplage macro ↔ mini** : le folding mini produit l'**évidence contrôlée** (impact statistique et vectoriel mesuré sur répétitions) ; le folding macro l'**accumule en règles généralisables**. Réciproquement, un diagnostic du macro peut « descendre » dans le mini du run courant pour vérifier mécanistiquement l'explication proposée. Les deux se nourrissent en boucle.
 
+### G. Génération des foldings
+
+- **G1 — Générateur de folding macro** : un composant qui **dérive** l'arbre au lieu de l'écrire à la main. Entrées : la fiche du modèle (A6), le catalogue des métriques et signatures, les règles expertes amorcées (C1), l'historique des runs vérifiés. Il choisit les tests qui séparent le mieux les causes (gain d'information, algorithmes classiques d'induction d'arbres de décision) et ne déplie que les branches plausibles — c'est le mécanisme qui réalise le « pliage » de 6.4.
+- **G2 — Générateur de folding mini et de plans d'expériences** : à partir de la fiche du modèle, il énumère l'espace des configurations locales d'une couche (init × taille × données × ordre), **propose les expériences à lancer en priorité** — en ciblant les trous de la base (branches sans résultat observé, cf. 6.4) et en fixant le nombre de seeds nécessaires pour un intervalle de confiance donné. Le planning d'expériences devient actif : le générateur sait ce que la base doit apprendre ensuite.
+- **G3 — Régénération continue (l'arbre est un index dérivé)** : ni le folding macro ni le mini ne sont des données maîtresses — ce sont des artefacts **régénérables** à partir des règles, des évidences et de l'historique. Le générateur peut donc réorganiser l'arbre à mesure que la base s'enrichit, ce qui est la parade structurelle au risque de sur-pliage identifié en 6.4 : un mauvais découpage précoce ne fige rien, il suffit de régénérer.
+
 ## 4. Parcours utilisateurs clés
 
 ### Parcours 1 — Lancer un run instrumenté
@@ -115,6 +121,7 @@ Les idées émergées lors des échanges, regroupées et numérotées pour servi
 | **Résultat possible** | issue attachée à une combinaison (C7) | type (amélioration / stagnation / aggravation / effet secondaire), trajectoire attendue, fréquence observée |
 | **Vérification** | issu de la boucle ⑤ | trajectoires avant/après, verdict (confirmé/abandonné) |
 | **Règle de diagnostic** | entrée de la base | signature (formule sur trajectoires), contexte d'indexation, confiance courante, historique |
+| **Folding (macro / mini)** | artefact **dérivé et régénérable** (G1-G3), jamais maître | arbre de tests, branches déployées, mappings vers règles et évidences |
 
 Chaînage naturel : `Run → Métriques → Signaux → Diagnostics → Remèdes → Applications → Vérifications → mise à jour des Règles et des Résultats possibles`.
 
@@ -172,6 +179,8 @@ L'idée : représenter la base de connaissances comme un **folding** — un espa
 
 **Risque principal** : sur-pliage — un arbre trop précoce fige des découpages qui ne correspondent pas aux vraies causes. Parade : les nœuds internes restent réorganisables (la structure est un index, pas une vérité) ; le graphe causal (C4, v2) est le stade où le pliage devient causal et se fige, seulement après accumulation de runs vérifiés.
 
+**Faisabilité du pliage lui-même** : le folding n'est pas écrit à la main, il est produit par un **générateur** (G1-G3). Les algorithmes nécessaires sont classiques et éprouvés — induction d'arbres de décision par gain d'information pour le macro, plans d'expériences et apprentissage actif pour le mini. Aucune brique à inventer : c'est un assemblage connu, appliqué à un domaine nouveau (le diagnostic d'entraînement).
+
 ### 6.5 Faisabilité à l'échelle : très petits modèles (F1-F4)
 
 Le choix de modèles très très petits transforme la faisabilité de tout le reste :
@@ -194,10 +203,11 @@ Le choix de modèles très très petits transforme la faisabilité de tout le re
 - B1, B2, B6, B7 (moteur de signatures, coût du retard, capteur JEPA, confiance).
 - C1, C2, C5 (base amorcée, remèdes, journal).
 - F1, F3 (substrat très petit modèle, folding mini : trajectoires de poids et analyse vectorielle fine).
+- G1 (générateur de folding macro en version minimale : arbre dérivé des règles C1, régénérable).
 - D4, D5 (humain dans la boucle, vérification).
 
 ### v1.x — Consolidation
-- A4 (carte thèmes), A5 (film), B3, B4, B5 (signatures avancées), C3 (enrichissement statistique), C6-C7 (folding de combinaisons et résultats possibles — v1 livre l'arbre minimal amorcé par C1, v1.x le fait croître et prédire), F2, F4 (folding macro et couplage macro ↔ mini), E4 (comparaison de runs).
+- A4 (carte thèmes), A5 (film), B3, B4, B5 (signatures avancées), C3 (enrichissement statistique), C6-C7 (folding de combinaisons et résultats possibles — v1 livre l'arbre minimal amorcé par C1, v1.x le fait croître et prédire), F2, F4 (folding macro et couplage macro ↔ mini), G2, G3 (générateur de plans d'expériences mini, régénération continue des arbres), E4 (comparaison de runs).
 
 ### v2 — Texte et au-delà
 - E1 (modalité texte), E2 (features SAE), C4 (graphe causal).
