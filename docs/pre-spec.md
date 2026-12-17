@@ -193,9 +193,10 @@ Le choix de modèles très très petits transforme la faisabilité de tout le re
 ## 7. Périmètre par version
 
 ### v0.1 — Preuve de conception (pas de code produit, spécification)
-- Schéma des règles de diagnostic (formule de signature, contexte, confiance).
+- Schéma des règles de diagnostic (formule de signature, contexte, confiance) — cf. annexe A et [catalogue C1](catalogue-c1.md).
 - Définition des métriques exactes par rythme de mesure.
-- Maquettes des 3 vues principales (graphe, courbes, heatmap).
+- Maquettes des 3 vues principales (graphe, courbes, heatmap) — [docs/dashboard-maquettes.md](dashboard-maquettes.md).
+- Schéma de persistance Parquet + SQLite — [docs/persistance-spec.md](persistance-spec.md).
 
 ### v1 — Cœur image sur très petits modèles (mini-ViT / JEPA)
 - Modèle de référence : mini-ViT 4-6 couches, ~1M params, sous-ensemble de CIFAR-10 à thèmes étiquetés (Q4).
