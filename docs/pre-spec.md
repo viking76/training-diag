@@ -105,7 +105,41 @@ Les idées émergées lors des échanges, regroupées et numérotées pour servi
 
 Chaînage naturel : `Run → Métriques → Signaux → Diagnostics → Remèdes → Applications → Vérifications → mise à jour des Règles`.
 
-## 6. Périmètre par version
+## 6. Analyse de faisabilité : briques technologiques et couverture
+
+Question de cadrage : *peut-on construire training-diag en assemblant des briques existantes ?* Réponse courte : **oui pour les capteurs (étage ①) et la validation des thèmes (②-③) ; non — et c'est voulu — pour les étages ③-⑤, qui constituent la proposition de valeur.**
+
+Formule de couverture à retenir : *« ~50 % de l'étage ① est du prêt-à-l'emploi ; 100 % des étages ③-⑤ sont à construire. »*
+
+### 6.1 Couverture brique par brique
+
+| Brique | Étage couvert | Verdict | Réserves |
+|---|---|---|---|
+| **Hooks PyTorch** (`register_forward_hook`) | ① capteurs | ✅ adopter | mécanique standard, sans toucher au code d'entraînement ; le sous-échantillonnage (D1) reste à écrire |
+| **Captum** (LayerGradCam, LayerActivation, attributions) | ① capteurs + matière première de A3 | ✅ adopter | maintenu par Meta, BSD ; s'intègre nativement à un ViT PyTorch |
+| **Captum TCAV/CAV** (`captum.attr.TCAV`, `LayerTCAV`) | ②-③ validation des thèmes | ✅ adopter | **simplification importante** : le TCAV historique (TensorFlow/CNN, vieillissant) est absorbé — pas de dépendance externe, tout reste dans l'écosystème PyTorch |
+| **torchinfo** | ① fiche modèle (A6), clé d'indexation du contexte de la base | ✅ adopter | bibliothèque intégrable au dashboard |
+| **Netron** | ① inspection de checkpoints | 🔶 outil à côté, pas un composant | visualiseur externe ; utile en développement, pas intégrable au dashboard |
+| **SAELens** | ②-③ thèmes lisibles → diagnostics en langage humain | 🔶 reporter en v2 (E2) | conçue pour les transformers de texte ; en v1 image il faudrait entraîner ses propres SAE sur les activations du ViT — faisable mais travail de recherche, pas d'assemblage |
+| **TensorBoard / W&B** | plan visualisation | 🔶 socle optionnel | passifs, sans diagnostic ; au mieux pour les courbes brutes, pas pour le couplage A1/règles |
+
+### 6.2 Ce qu'aucune brique ne couvre (le cœur à construire)
+
+| Besoin | Brique existante ? |
+|---|---|
+| Moteur de **signatures sur trajectoires** (pentes, stagnations, croisements — B1–B5) | ❌ rien d'existant |
+| **Coût du retard** estimé par alerte (B2) | ❌ personne ne le fait |
+| **Base de connaissances** signal ↔ cause ↔ remède ↔ résultat, avec confiance évolutive (C1–C3) | ❌ les outils de diagnostic existants sont sans mémoire |
+| **Boucle de vérification** post-correctif (D5) | ❌ |
+| **Dashboard couplé** visualisation/diagnostic (graphe qui se colore quand une règle se déclenche) | ❌ à habiller sur un socle (Streamlit/Dash/Plotly) |
+
+### 6.3 Conséquences pour le plan de versions
+
+- La **v1 est tenable** : l'étage capteurs, le plus coûteux et le plus sensible aux bugs, est du côté de l'assemblage (hooks + Captum y compris TCAV + torchinfo) ; l'effort se concentre sur le moteur de règles et la base de connaissances.
+- Le trio **hooks + sondes linéaires + Captum TCAV** suffit à produire des diagnostics explicables dès la v1, **sans SAE** — les SAE restent un amplificateur de lisibilité pour la v2 (E2), pas un prérequis.
+- Les briques retenues conditionnent une **question ouverte** : le format de persistance des trajectoires (Q2), seul composant intermédiaire sans équivalent prêt-à-l'emploi entre capteurs et moteur de règles.
+
+## 7. Périmètre par version
 
 ### v0.1 — Preuve de conception (pas de code produit, spécification)
 - Schéma des règles de diagnostic (formule de signature, contexte, confiance).
@@ -128,14 +162,14 @@ Chaînage naturel : `Run → Métriques → Signaux → Diagnostics → Remèdes
 ### v3 — Automatisation (très en aval, prudence)
 - E3 (interventions automatiques), avec garde-fous à spécifier séparément.
 
-## 7. Critères de succès (v1)
+## 8. Critères de succès (v1)
 
 1. Un run ViT/JEPA instrumenté survit avec **< 5 % d'overhead** de temps d'entraînement.
 2. Au moins 3 des 4 signatures dynamiques (décrochage de thème, conflit émergent, warmup manqué, divergence précoce) sont détectées sur des runs de test où elles sont provoquées volontairement.
 3. Chaque alerte est compréhensible sans lire le code : diagnostic en langage clair + vue qui montre le problème.
 4. La boucle ⑤ modifie mesurablement la confiance des règles après une dizaine de runs.
 
-## 8. Risques et angles morts à garder en tête
+## 9. Risques et angles morts à garder en tête
 
 - **Corrélation ≠ cause** : sans la vérification systématique, la base accumule des coïncidences.
 - **Recettes vs contexte** : un même symptôme n'a pas la même cause selon l'architecture, la taille, les données → la base doit être indexée par contexte.
@@ -143,7 +177,7 @@ Chaînage naturel : `Run → Métriques → Signaux → Diagnostics → Remèdes
 - **Coût des sondes par époque** : à cadrer tôt (sous-échantillonnage, nombre de thèmes suivis).
 - **Complexité des vues** : risque de dashboard illisible → la règle « une alerte = une vue qui montre le problème » doit rester centrale.
 
-## 9. Questions ouvertes
+## 10. Questions ouvertes
 
 | # | Question | Impact |
 |---|---|---|
@@ -155,7 +189,7 @@ Chaînage naturel : `Run → Métriques → Signaux → Diagnostics → Remèdes
 | Q6 | Les thèmes sont-ils toujours étiquetés à la main, ou découvrables (clustering non supervisé) en v1.x ? | périmètre C/D |
 | Q7 | Licence du projet | diffusion |
 
-## 10. Glossaire
+## 11. Glossaire
 
 - **Congestion** : zone (couche, neurone, patch) où plusieurs thèmes convergent et se disputent la même capacité, ou où le signal sature/meurt.
 - **Trajectoire** : évolution d'une métrique au cours des steps — l'unité d'observation de training-diag (par opposition à l'état instantané).
