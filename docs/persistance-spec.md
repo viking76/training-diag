@@ -35,6 +35,8 @@ Séparation volontaire : **un run = un dossier jetable/regroupable** (on peut su
 
 Format **long** (une ligne par mesure) : les métriques évoluent run après run sans migrer le schéma — une nouvelle mesure est juste une nouvelle valeur de `metric`.
 
+Correspondance des noms : les YAML du catalogue C1 nomment les mesures en toutes lettres (`fraction_morts`, `norme_gradient`, `entropie_attention`, `performance_thème`…), les identifiants Parquet sont courts (`frac_dead`, `grad_norm`, `attn_entropy`, `perf_theme`…). La table de correspondance complète sera figée au début de P1 (elle fait partie du contrat Q1 capteurs ↔ règles) ; aucun identifiant ne sera renommé après les premiers runs.
+
 Règles :
 
 - **Rythmes** (section 2 de la pré-spec) : les mesures par step échantillonné, par N steps et par époque cohabitent dans le même fichier ; la colonne `cadence` (int : période d'échantillonnage) les distingue si besoin de filtrer.
