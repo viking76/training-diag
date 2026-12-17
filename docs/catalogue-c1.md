@@ -6,7 +6,10 @@
 > - **Trajectoires, pas états** : chaque motif porte sur l'évolution d'une mesure (pente, stagnation, croisement), jamais sur une valeur instantanée seule.
 > - **Contexte = portée** : la règle ne s'applique qu'aux contextes listés ; la confiance n'est valable que dans cette classe (cf. 6.5 — généralisation à tester).
 > - **Résultats possibles (C7)** : les distributions ci-dessous sont des a priori de littérature (`confiance_initiale` basse) ; la boucle ⑤ les remplace progressivement par les résultats observés chez l'utilisateur.
-> - **Mesures** : produites par les capteurs D1-D3 (hooks, Captum, sondes) aux 3 rythmes de la section 2.
+> - **Mesures** : produites par les capteurs D1-D3 (hooks, Captum, sondes) aux 3 rythmes de la section 2 de la pré-spec.
+> - **Coût du retard** : non déclaré dans les YAML — il est calculé à l'exécution par le moteur (B2, `signals.step_onset_est`), le YAML décrit la règle, pas l'état d'un run.
+>
+> Nommage : les mesures sont écrites ici en toutes lettres (`fraction_morts`…) ; leurs identifiants Parquet courts (`frac_dead`…) sont dans [`persistance-spec.md`](persistance-spec.md) §2.1, la table de correspondance sera figée en P1.
 
 Index : [R-001](#r-001--neurones-morts-dying-units) · [R-002](#r-002--saturation-des-activations) · [R-003](#r-003--explosion-de-gradients) · [R-004](#r-004--collapse-dattention) · [R-005](#r-005--conflit-de-capacité) · [R-006](#r-006--representation-gap-jepa) · [R-007](#r-007--déséquilibre-de-données-entre-thèmes) · [R-008](#r-008--décrochage-de-thème) · [R-009](#r-009--conflit-émergent-entre-thèmes) · [R-010](#r-010--fenêtre-de-warmup-manquée)
 

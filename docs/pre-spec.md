@@ -292,7 +292,9 @@ remèdes:                       # 1..3 candidats, chiffrés
     résultat_possible: {amélioration: 0.5, stagnation: 0.4, aggravation: 0.1}
   - action: "diviser lr par 4 et relancer"
     résultat_possible: {amélioration: 0.3, stagnation: 0.5, aggravation: 0.2}
-coût_retard_estimé: "steps déjà dépensés depuis le début estimé de la pente"
+coût_retard:  # NON déclaré dans le YAML : calculé à l'exécution par le moteur (B2,
+              # signaux.step_onset_est en persistance) — le YAML décrit la règle,
+              # pas l'état du run
 confiance_initiale: 0.4        # a priori de la littérature, non encore vérifié chez nous
 ```
 

@@ -88,7 +88,7 @@ Stack : Python ≥ 3.10, PyTorch, Captum, pyarrow/pandas, SQLite (stdlib), Strea
 
 ### Phase 7 — Générateur G1 minimal [L]
 
-- Induction de l'arbre macro : fusion des signatures des 10 règles, choix des tests par gain d'information, seuils dérivés (les YAML n'en ont pas — cf. annexe A.4).
+- Induction de l'arbre macro : fusion des signatures des règles actives (9 en v1 ; R-006 les rejoint en v1.x avec JEPA), choix des tests par gain d'information, seuils dérivés (les YAML n'en ont pas — cf. annexe A.4).
 - Artefact régénérable `folding_versions` ; régénération déclenchée à chaque changement de règles (G3).
 - Navigation dans l'arbre pendant un run (« quelles causes restent possibles ? ») exposée dans le panneau d'alertes.
 - **Sortie de phase** : l'arbre généré reproduit les détections de la phase 4 (le folding ne doit rien perdre par rapport aux règles indépendantes — test de non-régression fort).
