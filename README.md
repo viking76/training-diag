@@ -45,19 +45,91 @@ Le détail (boucle, granularité temporelle, base de connaissances, catalogue de
 
 ## Statut
 
-Spécification v0.1 complète, tout fusionné dans `main` :
+Spécification v0.1 complète et **implémentation des phases 0 à 7 fusionnée** (P8, validation réelle, en cours) :
 
 - **Pré-spécification** (`docs/pre-spec.md` + `docs/architecture.md`) : idées, faisabilité des briques, folding macro/mini, générateur, décisions Q1–Q7 tranchées ;
-- **Catalogue C1** (`docs/catalogue-c1.md`) : 10 règles de diagnostic au format YAML (R-001 à R-010), prêtes pour le générateur G1 ;
+- **Catalogue C1** (`docs/catalogue-c1.md`) : 10 règles de diagnostic au format YAML (R-001 à R-010), importées dans `rules/` (source maîtresse) ;
 - **Maquettes dashboard** (`docs/dashboard-maquettes.md`) : 3 vues (graphe, trajectoires, heatmap) + panneau d'alertes ;
-- **Persistance** (`docs/persistance-spec.md`) : Parquet (trajectoires) + SQLite (base de connaissances), folding comme artefact dérivé.
-
-Aucun code pour l'instant ; le plan de développement est dans [`docs/plan-developpement.md`](docs/plan-developpement.md) (8 phases, jalons J1–J8, prochaine étape : phase 0 — socle projet).
+- **Persistance** (`docs/persistance-spec.md`) : Parquet (trajectoires) + SQLite (base de connaissances), folding comme artefact dérivé ;
+- **Plan de développement** (`docs/plan-developpement.md`, `tasks.md`) : 8 phases, jalons J1–J7 atteints.
 
 ## Décisions d'implémentation
 
-- **Device-agnostique** : le code cible CPU d'abord (la CI tourne sur des wheels CPU) et utilise le GPU s'il est présent. La décision CPU vs GPU pour les campagnes de runs sera tranchée en P1 par la mesure prévue au plan (coût d'un run de 2 époques × 10 seeds).
-- **Thèmes CIFAR-10 proposés (Q5, à valider en P1)** : avion, oiseau, chat, cheval, navire — 5 classes sémantiquement distinctes, équilibrées.
+- **Device-agnostique** : le code cible CPU d'abord (la CI tourne sur des wheels CPU) et utilise le GPU s'il est présent. La décision CPU vs GPU pour les campagnes de runs sera tranchée par la mesure prévue au plan.
+- **Thèmes CIFAR-10 proposés (Q5)** : avion, oiseau, chat, cheval, navire — 5 classes sémantiquement distinctes, équilibrées.
+- **R-006 (representation gap JEPA) inactive en v1** : le prétexte JEPA est reporté en v1.x (décision Q8).
+
+## Installation
+
+```bash
+git clone https://github.com/viking76/training-diag.git
+cd training-diag
+
+# PyTorch d'abord : wheels CPU (rapides) ou GPU selon la machine
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -e ".[dev]"
+
+# Vérifier l'installation
+ruff check . && pytest
+```
+
+Python ≥ 3.10. Pour le GPU, remplacer la première ligne d'install par les wheels CUDA de [pytorch.org](https://pytorch.org/get-started/locally/).
+
+## Démarrage rapide
+
+### 1. Lancer un run instrumenté
+
+```bash
+python -m training_diag.runner --config configs/reference_run.yaml
+# → runs/<run-id>/ : meta.json, trajectories/part-*.parquet, events/
+
+# Variantes :
+#   dataset: cifar10 dans la config → télécharge CIFAR-10 dans .data/ (thèmes étiquetés)
+#   probe: {enabled: false} → désactiver les sondes par thème
+```
+
+Le run produit les trajectoires au format long (Parquet) : mesures de base (activations, gradients, attention) à chaque step échantillonné, mesures de sondes (`perf_theme`, `contribution`, `eff_rank`, `repr_angle`) à chaque époque.
+
+### 2. Base de connaissances et diagnostic post-mortem
+
+```bash
+python -m training_diag.kb import-rules --rules rules          # importe les 10 règles YAML
+python -m training_diag.kb register-run --run runs/<run-id>    # enregistre un run
+python -m training_diag.kb evaluate --rules rules --run runs/<run-id>   # détecte → signaux en base
+python -m training_diag.kb rules                               # règles + confiance
+python -m training_diag.kb signals --run runs/<run-id>         # signaux du run
+```
+
+Par défaut la base vit dans `kb/knowledge.sqlite` (option `--db`).
+
+### 3. Dashboard
+
+```bash
+streamlit run src/training_diag/dashboard/app.py runs/ -- --rules rules
+```
+
+Quatre onglets : **Trajectoires** (courbes par couche), **Graphe** (thèmes → couches, coloré par alertes), **Heatmap** (maquette, attend les images du run), **Alertes** (diagnostic, confiance, coût du retard, remèdes proposés).
+
+### 4. Folding (arbre de diagnostic dérivé)
+
+```bash
+python -c "
+from training_diag.kb.schema import connect
+from training_diag.folding import generate_from_dir
+generate_from_dir('rules', 'folding.json', connect('kb/knowledge.sqlite'))
+"
+```
+
+Régénère l'arbre à chaque changement de règles et le versionne dans `folding_versions`.
+
+### 5. Runs de provocation (validation P4/P8)
+
+```bash
+python experiments/make_provocation_runs.py --out experiments/configs
+python -m training_diag.runner --config experiments/configs/r003-lr-eleve.yaml
+```
+
+Chaque config dérive du run de référence et provoque un symptôme (lr élevé → R-003, …). Les variantes `init_noise` (R-001) et `imbalance` (R-007) posent des paramètres `provocation:` que le runner ignore encore — seules les provocations par hyperparamètre (lr) sont actives.
 
 ## Développement
 
@@ -66,8 +138,6 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu  
 pip install -e ".[dev]"
 ruff check . && pytest
 
-# Run de référence (P1) :
-python -m training_diag.runner --config configs/reference_run.yaml
 # Banc d'overhead :
 python experiments/bench_overhead.py
 ```
