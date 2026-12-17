@@ -1,0 +1,17 @@
+id: R-005
+nom: "conflit de capacité"
+contexte: {architecture: [MLP, ViT], sondes_themes: active, modalite: image}
+confiance_initiale: 0.3
+cause_probable: "couche sous-dimensionnée pour les thèmes qui la traversent"
+remedes:
+  - action: "élargir la dimension de la couche k"
+    resultats_possibles: {amelioration: 0.6, stagnation: 0.3, aggravation: 0.1}
+  - action: "rééquilibrer l'échantillonnage des thèmes dans les batchs"
+    resultats_possibles: {amelioration: 0.4, stagnation: 0.4, aggravation: 0.2}
+  - action: "accepter le conflit et le documenter comme plafond connu"
+    resultats_possibles: {amelioration: 0.0, stagnation: 1.0, aggravation: 0.0}
+detect:
+  scope: layer
+  conditions:
+    - {metric: contribution, op: themes_above_count, value: 0.6, count: 2}
+    - {metric: eff_rank, op: last_change_lt, value: 0.01}

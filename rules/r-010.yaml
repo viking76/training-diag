@@ -1,0 +1,17 @@
+id: R-010
+nom: "fenêtre de warmup manquée"
+contexte: {architecture: [MLP, ViT], modalite: image}
+confiance_initiale: 0.45
+cause_probable: "gradient qui n'atteint pas les premières couches, init mal calibrée"
+remedes:
+  - action: "relancer avec init adaptée (Xavier/LeCun selon l'activation)"
+    resultats_possibles: {amelioration: 0.6, stagnation: 0.3, aggravation: 0.1}
+  - action: "allonger le warmup et monter le lr cible"
+    resultats_possibles: {amelioration: 0.5, stagnation: 0.4, aggravation: 0.1}
+  - action: "geler les couches hautes quelques époques (entraînement progressif)"
+    resultats_possibles: {amelioration: 0.4, stagnation: 0.4, aggravation: 0.2}
+detect:
+  scope: layer
+  layer_selector: first
+  conditions:
+    - {metric: grad_norm, op: ratio_baseline_lt, value: 0.3}

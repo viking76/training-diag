@@ -1,0 +1,18 @@
+id: R-003
+nom: "explosion de gradients / divergence précoce"
+contexte: {architecture: [MLP, ViT], modalite: image}
+confiance_initiale: 0.6
+cause_probable: "lr trop élevé au démarrage, absence de warmup"
+remedes:
+  - action: "relancer avec warmup linéaire sur 500-1000 steps"
+    resultats_possibles: {amelioration: 0.7, stagnation: 0.2, aggravation: 0.1}
+  - action: "relancer avec lr divisé par 10"
+    resultats_possibles: {amelioration: 0.6, stagnation: 0.3, aggravation: 0.1}
+  - action: "clipping de gradient à la norme 1.0"
+    resultats_possibles: {amelioration: 0.5, stagnation: 0.4, aggravation: 0.1}
+detect:
+  scope: layer
+  any_condition: true
+  conditions:
+    - {metric: grad_norm, layer: any, op: ratio_last_gt, value: 10.0}
+    - {metric: loss, scope: model, op: ratio_last_gt, value: 10.0}

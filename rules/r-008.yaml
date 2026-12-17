@@ -1,0 +1,16 @@
+id: R-008
+nom: "décrochage de thème"
+contexte: {sondes_themes: active, dataset: etiquete}
+confiance_initiale: 0.4
+cause_probable: "le modèle a atteint ce qu'il peut extraire des données actuelles pour t"
+remedes:
+  - action: "renvoyer au diagnostic de cause (R-007, ou R-006 si active)"
+    resultats_possibles: {amelioration: 0.4, stagnation: 0.4, aggravation: 0.2}
+  - action: "rééchantillonnage ciblé du thème t"
+    resultats_possibles: {amelioration: 0.5, stagnation: 0.3, aggravation: 0.2}
+  - action: "vérifier la qualité des étiquettes du thème t"
+    resultats_possibles: {amelioration: 0.3, stagnation: 0.5, aggravation: 0.2}
+detect:
+  scope: model
+  conditions:
+    - {metric: perf_theme, op: stagnation_after_progress, value: 0.05}
