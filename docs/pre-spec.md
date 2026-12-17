@@ -50,7 +50,7 @@ Les idées émergées lors des échanges, regroupées et numérotées pour servi
 
 ### C. Prescrire (base de connaissances)
 
-- **C1 — Base de règles expertes amorcée** : catalogue initial (vanishing gradients, dead units, saturation, collapse d'attention, conflit de capacité, déséquilibre de données…) indexé par contexte (architecture, taille, modalité, données).
+- **C1 — Base de règles expertes amorcée** : catalogue initial ([docs/catalogue-c1.md](catalogue-c1.md) — 10 règles R-001 à R-010 au format YAML de Q1) indexé par contexte (architecture, taille, modalité, données).
 - **C2 — Remèdes candidates chiffrés** : pour chaque diagnostic, 1 à 3 remèdes avec confiance et coût estimé ; l'humain choisit.
 - **C3 — Enrichissement statistique** : chaque remède appliqué + vérifié devient une ligne (signal ↔ cause ↔ remède ↔ résultat) ; les recommandations futures s'appuient sur ce qui a marché *chez l'utilisateur*.
 - **C4 — Évolution vers un graphe causal** (plus tard) : distinguer corrélation et cause, remonter à la racine commune de plusieurs symptômes.

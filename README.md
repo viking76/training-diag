@@ -45,7 +45,7 @@ Le détail (boucle, granularité temporelle, base de connaissances, catalogue de
 
 ## Statut
 
-Pré-spécification terminée et en revue (`docs/pre-spec.md` + `docs/architecture.md`) : idées, faisabilité, folding macro/mini, générateur, décisions Q1–Q7 tranchées. Aucun code pour l'instant ; prochaine étape : le catalogue des premières règles de diagnostic (C1).
+Pré-spécification fusionnée (`docs/pre-spec.md` + `docs/architecture.md`) : idées, faisabilité, folding macro/mini, générateur, décisions Q1–Q7 tranchées. Catalogue initial des règles de diagnostic disponible dans `docs/catalogue-c1.md` (10 règles au format YAML, prêtes pour le générateur G1). Aucun code pour l'instant ; prochaine étape : maquettes du dashboard et schéma de persistance Parquet + SQLite.
 
 ## Licence
 
