@@ -54,6 +54,19 @@ Spécification v0.1 complète, tout fusionné dans `main` :
 
 Aucun code pour l'instant ; le plan de développement est dans [`docs/plan-developpement.md`](docs/plan-developpement.md) (8 phases, jalons J1–J8, prochaine étape : phase 0 — socle projet).
 
+## Décisions d'implémentation
+
+- **Device-agnostique** : le code cible CPU d'abord (la CI tourne sur des wheels CPU) et utilise le GPU s'il est présent. La décision CPU vs GPU pour les campagnes de runs sera tranchée en P1 par la mesure prévue au plan (coût d'un run de 2 époques × 10 seeds).
+- **Thèmes CIFAR-10 proposés (Q5, à valider en P1)** : avion, oiseau, chat, cheval, navire — 5 classes sémantiquement distinctes, équilibrées.
+
+## Développement
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # ou GPU selon la machine
+pip install -e ".[dev]"
+ruff check . && pytest
+```
+
 ## Licence
 
 [MIT](LICENSE).

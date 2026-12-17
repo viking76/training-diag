@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+.venv/
+venv/
+
+# Outils
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Données de runs (lourdes, hors dépôt — cf. persistance-spec)
+runs/
+training-diag-data/
+*.parquet
+*.sqlite
+
+# Éditeurs / OS
+.idea/
+.vscode/
+.DS_Store
