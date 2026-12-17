@@ -45,8 +45,8 @@ Le détail (boucle, granularité temporelle, base de connaissances, catalogue de
 
 ## Statut
 
-Projet au stade de cadrage : l'architecture et la première liste de règles de diagnostic sont définies dans `docs/architecture.md`. Aucun code pour l'instant.
+Pré-spécification terminée et en revue (`docs/pre-spec.md` + `docs/architecture.md`) : idées, faisabilité, folding macro/mini, générateur, décisions Q1–Q7 tranchées. Aucun code pour l'instant ; prochaine étape : le catalogue des premières règles de diagnostic (C1).
 
 ## Licence
 
-À définir.
+[MIT](LICENSE).

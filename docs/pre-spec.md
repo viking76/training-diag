@@ -242,14 +242,13 @@ Le choix de modèles très très petits transforme la faisabilité de tout le re
 | Q2 | Persistance | **Parquet + SQLite** — Parquet pour les trajectoires (colonnes, analyse, léger), SQLite pour règles, évidences, métadonnées (requêtes, intégrité) | instrumentation et rejouabilité adossées à deux formats éprouvés |
 | Q3 | Socle du dashboard | **Streamlit** — web local Python, prototypes rapides, suffisant pour la v1 ; migration possible plus tard | le plan VISUALISATION démarre vite, vues couplées prioritaires |
 | Q4 | Modèle de référence v1 | **Mini-ViT 4-6 couches, ~1M params**, sur un sous-ensemble de CIFAR-10 à thèmes étiquetés | banc de test du folding mini : assez gros pour l'architecture ViT, assez petit pour l'instrumentation exhaustive |
+| Q5 | Nombre de thèmes suivis simultanément | **3 à 5 thèmes** par run en v1 | coût des sondes maîtrisé, dashboards lisibles, suffisant pour valider les signatures B3-B4 |
+| Q6 | Étiquetage vs découverte des thèmes | **Manuel puis auto** — thèmes étiquetés à la main en v1 ; clustering non supervisé en option en v1.x pour découvrir des thèmes émergents | la validation TCAV des thèmes reste fiable en v1 ; la découverte élargit le périmètre ensuite |
+| Q7 | Licence | **MIT** | permissive, standard pour un outil de recherche, toute réutilisation permise |
 
 ### 10.2 Questions restantes
 
-| # | Question | Impact |
-|---|---|---|
-| Q5 | Combien de thèmes suivre simultanément sans exploser le coût des sondes ? | granularité temporelle |
-| Q6 | Les thèmes sont-ils toujours étiquetés à la main, ou découvrables (clustering non supervisé) en v1.x ? | périmètre C/D |
-| Q7 | Licence du projet | diffusion |
+Aucune : Q1–Q7 sont toutes tranchées (10.1). Les prochaines décisions porteront sur le contenu du catalogue C1 (règles à rédiger en priorité), lors de la spécification détaillée.
 
 ## 11. Glossaire
 
