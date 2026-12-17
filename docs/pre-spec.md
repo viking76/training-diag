@@ -13,6 +13,8 @@ qui **contrairement à TensorBoard/W&B (courbes passives)** détecte les dérive
 
 Une phrase : *« rendre visible et diagnostiquable ce qui se passe à l'intérieur du modèle tant qu'il est encore temps d'agir. »*
 
+**Choix de méthode : les très très petits modèles d'abord.** La connaissance de la base ne se devine pas sur de gros modèles — elle s'étudie. training-diag cible donc en premier des modèles minuscules où chaque neurone, chaque poids et chaque vecteur d'activation peut être observé exhaustivement : on y mesure l'**impact statistique et vectoriel** des configurations et des interventions, et cette connaissance se replie en structures généralisables (folding macro / folding mini, cf. F2-F4).
+
 ## 2. Utilisateurs visés
 
 | Persona | Besoin principal | Usage type |
@@ -70,6 +72,13 @@ Les idées émergées lors des échanges, regroupées et numérotées pour servi
 - **E2 — SAE intégrées** : remplacer les neurones par des features monosémantiques alignables aux thèmes → diagnostics en langage humain.
 - **E3 — Interventions automatiques** (v3+) : ajustement du lr, gel de couches en cours de run — puissant mais risqué, explicitement hors v1.
 - **E4 — Comparaison de runs** : superposer les trajectoires de deux runs (avant/après remède, ou deux configurations).
+
+### F. Échelle d'étude : très petits modèles et folding à deux niveaux
+
+- **F1 — Très petits modèles comme substrat expérimental** : la cible v1 est des modèles minuscules (ViT de quelques couches, de l'ordre de milliers à centaines de milliers de paramètres). Conséquences : instrumentation **exhaustive** (plus d'échantillonnage subi — chaque neurone, chaque poids, chaque vecteur est traçable), **répétition de runs abordable** (la statistique devient réelle : N seeds par configuration, intervalles de confiance), et **étude vectorielle fine** — trajectoires de poids, angles et normes entre vecteurs, alignement des représentations, dérive dans l'espace latent.
+- **F2 — Folding macro** : le repli de l'espace des combinaisons **au niveau des runs** (contexte global × signaux × causes × remèdes → résultats possibles) ; c'est la base de connaissances accumulée de C6-C7.
+- **F3 — Folding mini** : le repli de l'espace des combinaisons **à l'intérieur d'un modèle** — par couche, neurone ou connexion : configuration locale (init, taille, ordre des données) × trajectoire locale (poids, activations, vecteurs) × effet local observé. C'est l'espace que l'échelle minuscule rend **énumérable et expérimentable** : un plan d'expériences quasi exhaustif devient possible sur un mini-modèle, là où il serait impensable sur un grand.
+- **F4 — Couplage macro ↔ mini** : le folding mini produit l'**évidence contrôlée** (impact statistique et vectoriel mesuré sur répétitions) ; le folding macro l'**accumule en règles généralisables**. Réciproquement, un diagnostic du macro peut « descendre » dans le mini du run courant pour vérifier mécanistiquement l'explication proposée. Les deux se nourrissent en boucle.
 
 ## 4. Parcours utilisateurs clés
 
@@ -163,6 +172,15 @@ L'idée : représenter la base de connaissances comme un **folding** — un espa
 
 **Risque principal** : sur-pliage — un arbre trop précoce fige des découpages qui ne correspondent pas aux vraies causes. Parade : les nœuds internes restent réorganisables (la structure est un index, pas une vérité) ; le graphe causal (C4, v2) est le stade où le pliage devient causal et se fige, seulement après accumulation de runs vérifiés.
 
+### 6.5 Faisabilité à l'échelle : très petits modèles (F1-F4)
+
+Le choix de modèles très très petits transforme la faisabilité de tout le reste :
+
+- **La statistique devient honnête** : sur un grand modèle, chaque diagnostic repose sur un seul run (aucune répétition possible). Sur un mini-modèle, répéter un run N fois avec des seeds différentes coûte quelques minutes — les « interliaisons statistiques » de la base deviennent de vraies statistiques (moyennes, variance, intervalles de confiance), pas des anecdotes.
+- **Le folding mini est énumérable** : l'obstacle d'explosion combinatoire de 6.4 s'effondre à cette échelle. Un modèle de ~10⁵ paramètres rend traçables les trajectoires de poids individuelles ; l'espace des configurations locales d'une couche (init × taille × données × ordre) se teste quasi exhaustivement par plans d'expériences.
+- **L'analyse vectorielle devient l'instrument principal** : à cette échelle on peut suivre ce que les gros outils ne voient pas — l'angle entre les vecteurs de deux couches, l'alignement des représentations avec les thèmes, la dérive de la géométrie latente au fil des steps. C'est la matière brute des explications mécanistes.
+- **La généralisation reste l'hypothèse à tester** : ce qui est vrai sur un mini-ViT ne l'est pas automatiquement à plus grande échelle. La base indexe donc chaque évidence par la taille/géométrie du modèle, et le macro folding se remplit d'abord de règles « validées sur la classe des petits modèles » — la montée en échelle des affirmations est un objectif explicite des versions suivantes, pas un acquis.
+
 ## 7. Périmètre par version
 
 ### v0.1 — Preuve de conception (pas de code produit, spécification)
@@ -170,15 +188,16 @@ L'idée : représenter la base de connaissances comme un **folding** — un espa
 - Définition des métriques exactes par rythme de mesure.
 - Maquettes des 3 vues principales (graphe, courbes, heatmap).
 
-### v1 — Cœur image (ViT / JEPA)
-- D1, D2, D3 (capteurs + sondes + attributions, image).
+### v1 — Cœur image sur très petits modèles (mini-ViT / JEPA)
+- D1, D2, D3 (capteurs + sondes + attributions, image — exhaustifs à l'échelle mini).
 - A1, A2, A3, A6 (graphe, courbes, heatmaps, fiche modèle).
 - B1, B2, B6, B7 (moteur de signatures, coût du retard, capteur JEPA, confiance).
 - C1, C2, C5 (base amorcée, remèdes, journal).
+- F1, F3 (substrat très petit modèle, folding mini : trajectoires de poids et analyse vectorielle fine).
 - D4, D5 (humain dans la boucle, vérification).
 
 ### v1.x — Consolidation
-- A4 (carte thèmes), A5 (film), B3, B4, B5 (signatures avancées), C3 (enrichissement statistique), C6-C7 (folding de combinaisons et résultats possibles — v1 livre l'arbre minimal amorcé par C1, v1.x le fait croître et prédire), E4 (comparaison de runs).
+- A4 (carte thèmes), A5 (film), B3, B4, B5 (signatures avancées), C3 (enrichissement statistique), C6-C7 (folding de combinaisons et résultats possibles — v1 livre l'arbre minimal amorcé par C1, v1.x le fait croître et prédire), F2, F4 (folding macro et couplage macro ↔ mini), E4 (comparaison de runs).
 
 ### v2 — Texte et au-delà
 - E1 (modalité texte), E2 (features SAE), C4 (graphe causal).
@@ -192,6 +211,7 @@ L'idée : représenter la base de connaissances comme un **folding** — un espa
 2. Au moins 3 des 4 signatures dynamiques (décrochage de thème, conflit émergent, warmup manqué, divergence précoce) sont détectées sur des runs de test où elles sont provoquées volontairement.
 3. Chaque alerte est compréhensible sans lire le code : diagnostic en langage clair + vue qui montre le problème.
 4. La boucle ⑤ modifie mesurablement la confiance des règles après une dizaine de runs.
+5. Une évidence du folding mini est répliquée statistiquement : même configuration, N seeds différentes → même effet observé avec intervalle de confiance (possible uniquement grâce aux très petits modèles).
 
 ## 9. Risques et angles morts à garder en tête
 
@@ -208,7 +228,7 @@ L'idée : représenter la base de connaissances comme un **folding** — un espa
 | Q1 | Format exact d'une règle de diagnostic (DSL ? formule sur séries ? code déclaré ?) | cœur du moteur B |
 | Q2 | Persistance des trajectoires (fichiers parquet ? SQLite ?) | instrumentation + rejouabilité |
 | Q3 | Socle du dashboard (web local type Streamlit/Dash ? couplage W&B pour le brut ?) | plan visualisation |
-| Q4 | Modèle et dataset de référence v1 (ViT petit type I-JEPA, dataset à thèmes étiquetés) | banc de test des règles |
+| Q4 | Modèle et dataset de référence v1 (très petit ViT type I-JEPA — taille exacte à fixer : combien de couches/paramètres pour rester exhaustivement instrumentable, dataset à thèmes étiquetés) | banc de test des règles |
 | Q5 | Combien de thèmes suivre simultanément sans exploser le coût des sondes ? | granularité temporelle |
 | Q6 | Les thèmes sont-ils toujours étiquetés à la main, ou découvrables (clustering non supervisé) en v1.x ? | périmètre C/D |
 | Q7 | Licence du projet | diffusion |
