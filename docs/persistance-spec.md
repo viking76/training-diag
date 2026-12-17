@@ -35,7 +35,25 @@ Séparation volontaire : **un run = un dossier jetable/regroupable** (on peut su
 
 Format **long** (une ligne par mesure) : les métriques évoluent run après run sans migrer le schéma — une nouvelle mesure est juste une nouvelle valeur de `metric`.
 
-Correspondance des noms : les YAML du catalogue C1 nomment les mesures en toutes lettres (`fraction_morts`, `norme_gradient`, `entropie_attention`, `performance_thème`…), les identifiants Parquet sont courts (`frac_dead`, `grad_norm`, `attn_entropy`, `perf_theme`…). La table de correspondance complète sera figée au début de P1 (elle fait partie du contrat Q1 capteurs ↔ règles) ; aucun identifiant ne sera renommé après les premiers runs.
+Correspondance des noms : les YAML du catalogue C1 nomment les mesures en toutes lettres (`fraction_morts`, `norme_gradient`, `entropie_attention`, `performance_thème`…), les identifiants Parquet sont courts (`frac_dead`, `grad_norm`, `attn_entropy`, `perf_theme`…). **Table figée en P1** (contrat capteurs ↔ règles — plus aucun renommage après les premiers runs) :
+
+| YAML catalogue | Identifiant Parquet | Phase |
+|---|---|---|
+| fraction_morts | `frac_dead` | P1 |
+| norme_activation | `act_norm` | P1 |
+| norme_gradient | `grad_norm` | P1 |
+| quantile_p99 | `quantile_p99` | P1 |
+| fraction_saturée | `frac_saturated` | P1 |
+| entropie_attention | `attn_entropy` | P1 |
+| gini_attention | `attn_gini` | P1 |
+| delta_poids | `delta_weights` | P1 |
+| fréquence_thème | `freq_theme` | P1 |
+| loss | `loss` | P1 |
+| contribution | `contribution` | P2 |
+| performance_thème | `perf_theme` | P2 |
+| capacité_utilisée | `eff_rank` | P2 |
+| angle_representations | `repr_angle` | P2 |
+| erreur_prédiction | `pred_error` | v1.x (JEPA, Q8) |
 
 Règles :
 
