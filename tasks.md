@@ -4,12 +4,12 @@
 
 ## Phase 0 — Socle projet [S] → sortie : CI verte
 
-- [ ] Créer `pyproject.toml` (Python ≥ 3.10, dépendances : torch, captum, pyarrow, pandas, streamlit, altair, pytest)
-- [ ] Créer la structure `src/training_diag/` : `model/`, `sensors/`, `probes/`, `storage/`, `engine/`, `kb/`, `folding/`, `runner/`, `dashboard/`
-- [ ] Créer `tests/` avec un test factice vert par paquet
-- [ ] CI minimale : lint (ruff) + pytest sur chaque push
-- [ ] Trancher l'environnement CPU vs GPU pour les runs (critère : coût d'un run de 2 époques × 10 seeds) et le noter dans le README
-- [ ] Choisir les 3 à 5 thèmes CIFAR-10 suivis (Q5) et les documenter
+- [x] Créer `pyproject.toml` (Python ≥ 3.10, dépendances : torch, captum, pyarrow, pandas, streamlit, altair, pytest)
+- [x] Créer la structure `src/training_diag/` : `model/`, `sensors/`, `probes/`, `storage/`, `engine/`, `kb/`, `folding/`, `runner/`, `dashboard/`
+- [x] Créer `tests/` avec un test factice vert par paquet
+- [x] CI minimale : lint (ruff) + pytest sur chaque push
+- [ ] Trancher l'environnement CPU vs GPU pour les runs (critère : coût d'un run de 2 époques × 10 seeds) et le noter dans le README — *code device-agnostique en place ; décision par mesure en P1*
+- [ ] Choisir les 3 à 5 thèmes CIFAR-10 suivis (Q5) et les documenter — *proposition : avion, oiseau, chat, cheval, navire (README, à valider)*
 
 ## Phase 1 — Mini-ViT + capteurs D1 [M] → jalon J1
 
@@ -103,4 +103,4 @@
 
 ---
 
-*Progression : 0 / ~60 tâches. Mettre à jour ce compteur à chaque case cochée.*
+*Progression : 4 / 59 tâches. Mettre à jour ce compteur à chaque case cochée.*
