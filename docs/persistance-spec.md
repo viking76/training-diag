@@ -31,8 +31,11 @@ Séparation volontaire : **un run = un dossier jetable/regroupable** (on peut su
 | `theme` | string \| null | thème associé (`contribution`, `perf_theme`, `pred_error_theme`), sinon null |
 | `head` | int \| null | tête d'attention pour `attn_*`, sinon null |
 | `value` | float64 | la valeur mesurée |
+| `cadence` | int | période d'échantillonnage du capteur (1 = chaque step, 50, 500 ; les mesures d'époque portent la période de leur déclenchement) |
 
 Format **long** (une ligne par mesure) : les métriques évoluent run après run sans migrer le schéma — une nouvelle mesure est juste une nouvelle valeur de `metric`.
+
+Correspondance des noms : les YAML du catalogue C1 nomment les mesures en toutes lettres (`fraction_morts`, `norme_gradient`, `entropie_attention`, `performance_thème`…), les identifiants Parquet sont courts (`frac_dead`, `grad_norm`, `attn_entropy`, `perf_theme`…). La table de correspondance complète sera figée au début de P1 (elle fait partie du contrat Q1 capteurs ↔ règles) ; aucun identifiant ne sera renommé après les premiers runs.
 
 Règles :
 
@@ -50,7 +53,7 @@ Règles :
 | `rule_id` | string \| null | règle déclencheuse (`alert`), sinon null |
 | `payload` | string (JSON) | détails : chemin de l'arbre suivi, mesures au moment T, remède choisi, etc. |
 
-Sert au rejeu rapide (film A5, post-mortem) sans recharger toutes les trajectoires.
+Sert au rejeu rapide (film A5, post-mortem) sans recharger toutes les trajectoires. Note d'autorité : pour les applications de remède, **`kb.applications` fait foi** (intégrité, lien vers vérifications) ; `events` n'en garde qu'une trace de rejouabilité — l'importeur déduplique sur `app_id`.
 
 ## 3. SQLite — la base de connaissances (`kb/knowledge.sqlite`)
 
@@ -81,6 +84,8 @@ signals       (signal_id PK, run_id FK, rule_id FK, step_detected,
                severity, paths TEXT /* JSON : chemin de l'arbre macro parcouru */)
 
 remedies      (remedy_id PK, rule_id FK, action TEXT, note)
+              -- dérivée des YAML (Q1) : importée par l'importeur, jamais éditée
+              -- directement ; le YAML reste maître (même logique que rules)
 
 possible_outcomes (                   -- C7 : distribution prédite par combinaison
                outcome_id PK, remedy_id FK, outcome TEXT,   -- amélioration/stagnation/aggravation

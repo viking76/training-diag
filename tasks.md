@@ -16,7 +16,7 @@
 - [ ] Implémenter le mini-ViT de référence (4-6 couches, ~1M params) et **figer** sa config (`model/reference.yaml`)
 - [ ] Pipeline de données CIFAR-10 avec étiquettes de thèmes (sous-ensembles)
 - [ ] Hooks `register_forward_hook` échantillonnés : 3 rythmes (par step 1/50, par N steps 500, par époque)
-- [ ] Mesures de base : `frac_dead`, `act_norm`, `grad_norm`, `loss`
+- [ ] Mesures de base (couverture complète des règles hors sondes) : `frac_dead`, `act_norm`, `grad_norm`, `loss`, `quantile_p99`, `fraction_saturée`, `attn_entropy`, `attn_gini`, `delta_poids`, `freq_theme`
 - [ ] Écriture Parquet format long (`trajectories.parquet`), buffers + flush périodique
 - [ ] `meta.json` par run (modèle, dataset, thèmes, hyperparams, seed)
 - [ ] Test : mêmes mesures à seed fixe (reproductibilité)
@@ -28,6 +28,7 @@
 - [ ] Sondes linéaires par thème (activations gelées, une par thème, par époque)
 - [ ] Mesures `contribution(t, k)` et `perf_theme(t)` dans le Parquet (`theme` rempli)
 - [ ] Captum : LayerActivation + LayerGradCam par couche
+- [ ] Mesures dérivées des sondes : `capacité_utilisée(k)` (rang effectif, requise par R-005) et `angle_representations(t1, t2, k)` (requise par R-009)
 - [ ] Test : les contributions correspondent à un cas connu (thème très présent ≫ thème rare)
 - [ ] Export de la matrice thèmes × couches par époque **→ J2**
 
@@ -51,7 +52,7 @@
   - [ ] R-003 : lr × 10 sans warmup (explosion)
   - [ ] R-004 : régularisation d'attention nulle (collapse)
   - [ ] R-005/R-009 : deux thèmes rivaux sur une couche étroite
-  - [ ] R-006 : thème à erreur de prédiction élevée
+  - [ ] R-006 : ~~thème à erreur de prédiction élevée~~ **reportée** avec le prétexte JEPA (v1.x, décision Q8) — J4 couvre 9 règles
   - [ ] R-007 : batchs déséquilibrés
   - [ ] R-008 : thème gelé après progression
   - [ ] R-010 : init Xavier inadaptée (warmup manqué)
@@ -97,7 +98,7 @@
 
 ## En attente de décision (ne pas commencer sans accord)
 
-- [ ] Phase JEPA proprement dite (predictor + erreur par patch, R-006 complète) : après le mini-ViT supervisé de P1-P4, décider si le prétexte JEPA entre en v1 ou v1.x
+- [ ] Prétexte JEPA (predictor + erreur par patch, R-006, capteur B6) : **décidé — v1.x** (Q8, pré-spec 10.1) ; à planifier avec le v1.x
 - [ ] Publication des premiers runs de provocation (artefacts lourds : où les stocker ?)
 
 ---

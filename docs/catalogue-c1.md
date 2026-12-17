@@ -163,6 +163,8 @@ signature:
     - ET persistante sur >= 2 époques (pas un accident d'un batch)
   note: "capteur gratuit (B6) : le predictor JEPA expose déjà son incertitude ;
          pas de sonde supplémentaire nécessaire"
+  portée: "requiert le prétexte JEPA — actif en v1.x (décision Q8, pré-spec 10.1) ;
+           les 9 autres règles sont actives dès la v1 supervisée"
 cause_probable: "representation gap : le thème t est sous-représenté ou
                  trop variable pour être prédit dans le latent"
 remèdes:
@@ -298,4 +300,4 @@ confiance_initiale: 0.45
 1. **Trois règles « de sortie »** (R-004 et R-005, remède « abandonner et documenter ») matérialisent le droit de ne pas agir — elles nourissent la base de contre-exemples, aussi précieux que les confirmations.
 2. **Une règle d'orientation** (R-008) ne prescrit pas de remède direct : elle renvoie vers R-006/R-007 selon les mesures. Le folding macro (G1) devra représenter ce type d'arête « orientation » — nouvelle contrainte pour Q1 si le format YAML doit l'exprimer (un champ `renvoie_vers:` suffit).
 3. **Distinctions séparentes codées dans les motifs** : R-007 vs R-008 (3e critère de fréquence), R-005 vs R-009 (structurel vs émergent), R-001 vs R-002 (mort vs saturation). C'est le motif qui porte la séparation, pas une règle monolithique — G1 pourra réordonner les tests librement.
-4. **Couverture v1** : 10 règles couvrent les 6 lignes du tableau initial de `architecture.md` + les 4 signatures dynamiques. Le thème « perte qui stagne globalement » n'a pas de règle dédiée : c'est un symptôme trop générique, traité par les règles de cause ci-dessus.
+4. **Couverture v1** : les 10 règles couvrent les 6 lignes du tableau initial de `architecture.md` + les 4 signatures dynamiques ; 9 sont actives dès la v1 supervisée, R-006 s'active avec le prétexte JEPA (v1.x, Q8). Le thème « perte qui stagne globalement » n'a pas de règle dédiée : c'est un symptôme trop générique, traité par les règles de cause ci-dessus.

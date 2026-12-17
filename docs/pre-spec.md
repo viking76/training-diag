@@ -75,7 +75,7 @@ Les idées émergées lors des échanges, regroupées et numérotées pour servi
 
 ### F. Échelle d'étude : très petits modèles et folding à deux niveaux
 
-- **F1 — Très petits modèles comme substrat expérimental** : la cible v1 est des modèles minuscules (ViT de quelques couches, de l'ordre de milliers à centaines de milliers de paramètres). Conséquences : instrumentation **exhaustive** (plus d'échantillonnage subi — chaque neurone, chaque poids, chaque vecteur est traçable), **répétition de runs abordable** (la statistique devient réelle : N seeds par configuration, intervalles de confiance), et **étude vectorielle fine** — trajectoires de poids, angles et normes entre vecteurs, alignement des représentations, dérive dans l'espace latent.
+- **F1 — Très petits modèles comme substrat expérimental** : la cible v1 est des modèles minuscules (ViT de quelques couches, jusqu'à ~1M de paramètres — Q4 : mini-ViT 4-6 couches). Conséquences : instrumentation **exhaustive** (plus d'échantillonnage subi — chaque neurone, chaque poids, chaque vecteur est traçable), **répétition de runs abordable** (la statistique devient réelle : N seeds par configuration, intervalles de confiance), et **étude vectorielle fine** — trajectoires de poids, angles et normes entre vecteurs, alignement des représentations, dérive dans l'espace latent.
 - **F2 — Folding macro** : le repli de l'espace des combinaisons **au niveau des runs** (contexte global × signaux × causes × remèdes → résultats possibles) ; c'est la base de connaissances accumulée de C6-C7.
 - **F3 — Folding mini** : le repli de l'espace des combinaisons **à l'intérieur d'un modèle** — par couche, neurone ou connexion : configuration locale (init, taille, ordre des données) × trajectoire locale (poids, activations, vecteurs) × effet local observé. C'est l'espace que l'échelle minuscule rend **énumérable et expérimentable** : un plan d'expériences quasi exhaustif devient possible sur un mini-modèle, là où il serait impensable sur un grand.
 - **F4 — Couplage macro ↔ mini** : le folding mini produit l'**évidence contrôlée** (impact statistique et vectoriel mesuré sur répétitions) ; le folding macro l'**accumule en règles généralisables**. Réciproquement, un diagnostic du macro peut « descendre » dans le mini du run courant pour vérifier mécanistiquement l'explication proposée. Les deux se nourrissent en boucle.
@@ -163,7 +163,7 @@ Formule de couverture à retenir : *« ~50 % de l'étage ① est du prêt-à-l'e
 
 L'idée : représenter la base de connaissances comme un **folding** — un espace de combinaisons possibles (contexte × signaux × causes × remèdes) replié en structure navigable, chaque branche portant ses résultats possibles et observés.
 
-**L'obstacle : l'explosion combinatoire.** Une énumération naïve est impossible : sur un ViT typique, ~12 couches × ~10 métriques × ~10 formes de signature × ~20 thèmes × ~10 causes × ~10 remèdes ≈ **des millions de combinaisons**, avant même le contexte (architecture, données). Aucune équipe ne peut authoriser cette table à la main.
+**L'obstacle : l'explosion combinatoire.** Une énumération naïve est impossible : sur un ViT typique, ~12 couches × ~10 métriques × ~10 formes de signature × ~20 thèmes × ~10 causes × ~10 remèdes ≈ **des millions de combinaisons**, avant même le contexte (architecture, données). Aucune équipe ne peut autoriser cette table à la main.
 
 **Le folding est précisément la réponse à cet obstacle.** Trois mécanismes replient l'espace à une taille maîtrisable :
 
@@ -198,18 +198,18 @@ Le choix de modèles très très petits transforme la faisabilité de tout le re
 - Maquettes des 3 vues principales (graphe, courbes, heatmap) — [docs/dashboard-maquettes.md](dashboard-maquettes.md).
 - Schéma de persistance Parquet + SQLite — [docs/persistance-spec.md](persistance-spec.md).
 
-### v1 — Cœur image sur très petits modèles (mini-ViT / JEPA)
+### v1 — Cœur image sur très petits modèles (mini-ViT supervisé ; JEPA en v1.x, Q8)
 - Modèle de référence : mini-ViT 4-6 couches, ~1M params, sous-ensemble de CIFAR-10 à thèmes étiquetés (Q4).
 - D1, D2, D3 (capteurs + sondes + attributions, image — exhaustifs à l'échelle mini).
 - A1, A2, A3, A6 (graphe, courbes, heatmaps, fiche modèle).
-- B1, B2, B6, B7 (moteur de signatures, coût du retard, capteur JEPA, confiance).
+- B1, B2, B7 (moteur de signatures, coût du retard, confiance).
 - C1, C2, C5 (base amorcée, remèdes, journal).
 - F1, F3 (substrat très petit modèle, folding mini : trajectoires de poids et analyse vectorielle fine).
 - G1 (générateur de folding macro en version minimale : arbre dérivé des règles C1, régénérable).
 - D4, D5 (humain dans la boucle, vérification).
 
 ### v1.x — Consolidation
-- A4 (carte thèmes), A5 (film), B3, B4, B5 (signatures avancées), C3 (enrichissement statistique), C6-C7 (folding de combinaisons et résultats possibles — v1 livre l'arbre minimal amorcé par C1, v1.x le fait croître et prédire), F2, F4 (folding macro et couplage macro ↔ mini), G2, G3 (générateur de plans d'expériences mini, régénération continue des arbres), E4 (comparaison de runs).
+- A4 (carte thèmes), A5 (film), B3, B4, B5 (signatures avancées), B6 (capteur JEPA et règle R-006 — prétexte JEPA, Q8), C3 (enrichissement statistique), C6-C7 (folding de combinaisons et résultats possibles — v1 livre l'arbre minimal amorcé par C1, v1.x le fait croître et prédire), F2, F4 (folding macro et couplage macro ↔ mini), G2, G3 (générateur de plans d'expériences mini, régénération continue des arbres), E4 (comparaison de runs).
 
 ### v2 — Texte et au-delà
 - E1 (modalité texte), E2 (features SAE), C4 (graphe causal).
@@ -246,10 +246,11 @@ Le choix de modèles très très petits transforme la faisabilité de tout le re
 | Q5 | Nombre de thèmes suivis simultanément | **3 à 5 thèmes** par run en v1 | coût des sondes maîtrisé, dashboards lisibles, suffisant pour valider les signatures B3-B4 |
 | Q6 | Étiquetage vs découverte des thèmes | **Manuel puis auto** — thèmes étiquetés à la main en v1 ; clustering non supervisé en option en v1.x pour découvrir des thèmes émergents | la validation TCAV des thèmes reste fiable en v1 ; la découverte élargit le périmètre ensuite |
 | Q7 | Licence | **MIT** | permissive, standard pour un outil de recherche, toute réutilisation permise |
+| Q8 | Prétexte JEPA en v1 ? | **v1.x** — la v1 est supervisée (mini-ViT) ; le predictor JEPA, le capteur B6 et la règle R-006 rejoignent la v1.x | lève la dépendance du jalon J4 au prétexte JEPA ; 9 des 10 règles C1 actives en v1 |
 
 ### 10.2 Questions restantes
 
-Aucune : Q1–Q7 sont toutes tranchées (10.1). Les prochaines décisions porteront sur le contenu du catalogue C1 (règles à rédiger en priorité), lors de la spécification détaillée.
+Aucune : Q1–Q8 sont toutes tranchées (10.1). Les prochaines décisions porteront sur le contenu du catalogue C1 (règles à rédiger en priorité), lors de la spécification détaillée.
 
 ## 11. Glossaire
 
