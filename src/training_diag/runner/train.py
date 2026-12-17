@@ -31,12 +31,32 @@ def resolve_device(cfg: dict) -> str:
     return wanted
 
 
+def apply_init_noise(model, init_noise: float, seed: int) -> None:
+    """Provocation R-001 : dégrade l'initialisation de tous les paramètres.
+
+    Chaque paramètre est multiplié par un facteur (1 - init_noise·u), u ~ U(0,1)
+    déterministe (seed+1) : init asymétrique qui favorise les unités mortes.
+    Le déclenchement effectif de R-001 se valide en P8 (matrice de provocation).
+    """
+    generator = torch.Generator().manual_seed(seed + 1)
+    with torch.no_grad():
+        for param in model.parameters():
+            param.mul_(1 - init_noise * torch.rand_like(param, generator=generator))
+
+
 def build_synthetic(cfg: dict) -> tuple[torch.Tensor, torch.Tensor]:
-    """Dataset synthétique déterministe : images bruitées + thèmes uniformes."""
+    """Dataset synthétique déterministe : images bruitées + thèmes (uniformes ou déséquilibrés)."""
     g = torch.Generator().manual_seed(cfg["seed"])
     n = cfg["batch_size"] * cfg["steps_per_epoch"] * max(cfg["epochs"], 1)
     images = torch.randn(n, 3, cfg["model"]["img_size"], cfg["model"]["img_size"], generator=g)
-    themes = torch.randint(0, len(cfg["themes"]), (n,), generator=g)
+    n_themes = len(cfg["themes"])
+    imbalance = (cfg.get("provocation") or {}).get("imbalance")
+    if imbalance:
+        weights = torch.full((n_themes,), (1 - imbalance) / (n_themes - 1))
+        weights[0] = imbalance
+        themes = torch.multinomial(weights.expand(n, n_themes), 1, generator=g).squeeze(1)
+    else:
+        themes = torch.randint(0, n_themes, (n,), generator=g)
     return images, themes
 
 
@@ -114,6 +134,9 @@ def run_training(cfg: dict, out_dir: str | Path = "runs") -> dict:
     themes: list[str] = cfg["themes"]
 
     model = MiniViT(ViTConfig(**cfg["model"])).to(device)
+    provocation = cfg.get("provocation") or {}
+    if provocation.get("init_noise"):
+        apply_init_noise(model, float(provocation["init_noise"]), seed)
     sensors = SensorHarness(model, SensorConfig(**cfg.get("sensors", {})), n_themes=len(themes))
     probe_cfg = cfg.get("probe", {})
 
@@ -148,6 +171,7 @@ def run_training(cfg: dict, out_dir: str | Path = "runs") -> dict:
             "device": device,
             "sensors": asdict(sensors.cfg),
             "probe": probe_cfg,
+            "provocation": provocation,
         },
     )
 

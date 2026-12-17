@@ -127,7 +127,7 @@ python experiments/make_provocation_runs.py --out experiments/configs
 python -m training_diag run --config experiments/configs/r003-lr-eleve.yaml
 ```
 
-Chaque config dérive du run de référence et provoque un symptôme (lr élevé → R-003, …). Les variantes `init_noise` (R-001) et `imbalance` (R-007) posent des paramètres `provocation:` que le runner ignore encore — seules les provocations par hyperparamètre (lr) sont actives.
+Chaque config dérive du run de référence et provoque un symptôme. Paramètres `provocation:` appliqués par le runner : `lr` élevé (R-002/R-003), `imbalance: 0.9` (R-007 : un thème à 90 % dans les batchs), `init_noise` (R-001 : init dégradée, reproductible à seed fixe). La matrice de détection règle × run reste à valider en P8.
 
 ## Développement
 
