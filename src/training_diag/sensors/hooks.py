@@ -83,6 +83,7 @@ class SensorHarness:
         recs: list[Record] = []
 
         def rec(layer, metric, value, theme=None, head=None):
+            scalar = value.detach() if torch.is_tensor(value) else value
             recs.append(
                 {
                     "step": step,
@@ -91,7 +92,7 @@ class SensorHarness:
                     "metric": metric,
                     "theme": theme,
                     "head": head,
-                    "value": float(value),
+                    "value": float(scalar),
                     "cadence": cadence,
                 }
             )

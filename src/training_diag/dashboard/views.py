@@ -14,15 +14,49 @@ ALERT_COLORS = {"high": "#d62728", "medium": "#ff7f0e", "low": "#bcbd22"}
 OK_COLOR = "#2ca02c"
 
 
-def load_run(run_dir: str | Path) -> tuple[pd.DataFrame, dict]:
-    """Charge les trajectoires et le meta.json d'un run."""
+def load_run(run_dir: str | Path, max_points: int = 1_000_000) -> tuple[pd.DataFrame, dict]:
+    """Charge les trajectoires et le meta.json d'un run, sous-échantillonnées si > 10⁶ points."""
     run_dir = Path(run_dir)
     from training_diag.storage.parquet_store import read_trajectories
 
     df = read_trajectories(run_dir)
     meta_path = run_dir / "meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
-    return df, meta
+    return decimate(df, max_points), meta
+
+
+def decimate(df: pd.DataFrame, max_points: int = 1_000_000) -> pd.DataFrame:
+    """Sous-échantillonnage uniforme des trajectoires pour l'affichage (lecture paresseuse).
+
+    Garde 1 ligne tous les n, en préservant la dernière (l'état le plus récent).
+    """
+    if len(df) <= max_points:
+        return df
+    stride = -(-len(df) // max_points)
+    return pd.concat([df.iloc[::stride], df.iloc[[-1]]]).drop_duplicates().reset_index(drop=True)
+
+
+def overlay_cam(image, cam, alpha: float = 0.4):
+    """Superpose une carte Grad-CAM sur une image (vue A3, testable sans Streamlit).
+
+    `image` : (H, W, 3) en 0-255 ; `cam` : (h, w) quelconque, normalisée ici.
+    Renvoie (H, W, 3) : la carte, rééchantillonnée au plus proche voisin, teinte
+    les zones chaudes en rouge avec l'opacité `alpha`.
+    """
+    import numpy as np
+
+    img = np.asarray(image, dtype=float)
+    heat = np.asarray(cam, dtype=float)
+    heat = heat - heat.min()
+    peak = heat.max()
+    heat = heat / peak if peak > 0 else heat
+    h_ratio = img.shape[0] // heat.shape[0]
+    w_ratio = img.shape[1] // heat.shape[1]
+    up = heat.repeat(h_ratio, axis=0).repeat(w_ratio, axis=1)
+    up = np.pad(up, ((0, img.shape[0] - up.shape[0]), (0, img.shape[1] - up.shape[1])))
+    out = img.copy()
+    out[..., 0] = (1 - alpha * up) * out[..., 0] + alpha * up * 255
+    return out.clip(0, 255).astype(np.uint8)
 
 
 def filter_metric(
