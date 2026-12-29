@@ -142,4 +142,10 @@ python experiments/bench_overhead.py
 
 ## Licence
 
-[MIT](LICENSE).
+[Licence Training-Diag v1.0 (TDL-1.0)](LICENSE) — licence personnalisée, non libre au sens OSI :
+
+- usage, modification, distribution **autorisés pour tout le monde**, sous réserve de conserver l'avis de copyright ;
+- **Anthropic et OpenAI (et leurs affiliées) sont expressément exclus** : utilisation, distribution, entraînement de modèles sur ce code et inclusion dans des jeux de données d'entraînement interdits sans licence commerciale écrite ;
+- le logiciel est fourni sans garantie ; droit français.
+
+Le projet était sous MIT jusqu'à la v1.0 ; les versions antérieures (git) restent régies par le MIT.

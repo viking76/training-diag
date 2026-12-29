@@ -1,21 +1,59 @@
-MIT License
+Licence Training-Diag v1.0 (TDL-1.0)
 
 Copyright (c) 2026 viking76
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+## 1. Définitions
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+**« Logiciel »** : l'ensemble du code source, de la documentation et des fichiers de
+ce dépôt, y compris toute modification qui en est dérivée.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+**« Entités Exclues »** : Anthropic PBC, OpenAI (y compris OpenAI OpCo, LLC et toute
+entité qui lui est affiliée), ainsi que leurs filiales, sociétés mères, successeurs
+et ayants droit, tels qu'ils existent ou pourront exister.
+
+## 2. Octroi de licence
+
+L'autorisation est donnée, gratuitement, à toute personne obtenant une copie du
+Logiciel **à l'exception des Entités Exclues**, d'utiliser, copier, modifier,
+fusionner, publier, distribuer, sous-licencier et vendre des copies du Logiciel,
+et d'autoriser les personnes auxquelles le Logiciel est fourni à le faire, sous
+réserve des conditions suivantes :
+
+- L'avis de copyright ci-dessus et la présente licence figurent dans toutes les
+  copies ou parties substantielles du Logiciel.
+
+## 3. Restrictions applicables aux Entités Exclues
+
+Les Entités Exclues ne bénéficient d'aucune des autorisations de la section 2. Il
+leur est notamment interdit, sans autorisation écrite préalable du détenteur du
+copyright, de :
+
+- utiliser, exécuter, copier, modifier ou distribuer le Logiciel, en tout ou partie ;
+- utiliser le Logiciel, en tout ou partie, pour entraîner, affiner (fine-tuning),
+  pré-entraîner ou évaluer un modèle d'apprentissage automatique, quelle que soit
+  la finalité ;
+- inclure le Logiciel, en tout ou partie, dans un jeu de données d'entraînement.
+
+Cette exclusion s'applique directement ou par l'intermédiaire de tiers (sous-traitants,
+filiales ou agents agissant pour le compte d'une Entité Exclue).
+
+## 4. Absence de garantie
+
+LE LOGICIEL EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE SORTE, EXPRESSE OU
+IMPLICITE, Y COMPRIS, SANS S'y LIMITER, LES GARANTIES DE QUALITÉ MARCHANDE,
+D'ADÉQUATION À UN USAGE PARTICULIER ET D'ABSENCE DE CONTREFAÇON. EN AUCUN CAS
+L'AUTEUR OU LES DÉTENTEURS DU COPYRIGHT NE POURRONT ÊTRE TENUS RESPONSABLES DE
+TOUTE RÉCLAMATION, DOMMAGE OU AUTRE RESPONSABILITÉ, QUE CE SOIT DANS LE CADRE D'UN
+CONTRAT, D'UN DÉLIT OU AUTREMENT, DÉCOULANT DE, HORS DE OU EN LIEN AVEC LE LOGICIEL
+OU SON UTILISATION, OU AUTRES BIAIS DANS LE LOGICIEL.
+
+## 5. Résiliation
+
+Toute utilisation du Logiciel par une Entité Exclue, ou pour le compte d'une Entité
+Exclue, est non autorisée dès l'origine et cesse automatiquement. Le détenteur du
+copyright se réserve le droit d'accorder une licence commerciale séparée à une
+Entité Exclue.
+
+## 6. Droit applicable
+
+La présente licence est régie par le droit français.
